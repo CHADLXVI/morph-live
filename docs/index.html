@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MORPH Watch · independent $MORPH dashboard</title>
+<meta name="description" content="Independent, auto-updating holder dashboard for $MORPH on Robinhood Chain. Not affiliated with AlphaMorph. Not financial advice.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%2307090D%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2220%22 text-anchor=%22middle%22 fill=%22%23B6FF4D%22 font-family=%22monospace%22 font-weight=%22800%22%3EM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090D;--panel:#0D1218;--line:#1C2630;--line2:#26323E;--mut:#7E8C99;--txt:#E4E8EC;--dim:#4A5763;--lime:#B6FF4D;--uv:#9B7BFF;--cy:#2FD6E8;--coral:#FF5A4E;--yel:#F4D35E;--pink:#FF7AD9;--org:#FFAE72;--mint:#3FD9A8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1200px 500px at 20% -10%,rgba(63,217,168,.10),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(155,123,255,.08),transparent 60%),var(--bg);color:var(--txt);font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;min-height:100vh}
+a{color:inherit}
+.wrap{max-width:1480px;margin:0 auto;padding:0 22px 28px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--line)}
+.word{font-size:20px;font-weight:800;letter-spacing:5px}
+.word b{color:var(--lime)}
+.word i{font-style:normal;color:var(--mut);font-weight:500;letter-spacing:2px;font-size:16px;margin-left:10px}
+.tag{color:var(--mut);border:1.5px solid var(--line2);font-size:11px;padding:5px 9px;letter-spacing:2px;margin-left:14px;display:inline-block;vertical-align:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid currentColor;padding:6px 11px;font-size:12px;font-weight:700;letter-spacing:2px}
+.sub{color:var(--mut);font-size:12px;letter-spacing:.5px;padding:10px 0 4px;line-height:1.6}
+h2{font-size:13px;letter-spacing:4px;color:var(--mut);margin:22px 0 10px;font-weight:700}
+h2 b{color:var(--txt)}
+.box{background:rgba(13,18,24,.82);border:1px solid rgba(63,217,168,.16);position:relative;padding:16px 18px}
+.box:before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:2px;background:var(--c,var(--line2))}
+.lab{font-size:12px;letter-spacing:2.4px;color:var(--mut);font-weight:700;text-transform:uppercase}
+.lab em{font-style:normal;font-weight:800;margin-right:8px;color:var(--c)}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.k .big{font-size:30px;font-weight:800;margin-top:6px;color:#fff}
+.k .big small{font-size:15px;color:var(--mut);font-weight:500}
+.k .s{font-size:12px;color:var(--mut);margin-top:4px;line-height:1.5}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:12px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
+.log{display:flex;flex-direction:column;gap:11px;margin-top:12px}
+.it{display:grid;grid-template-columns:70px 1fr;gap:10px;font-size:14px;line-height:1.45;color:#B7C1CB}
+.dt{color:var(--lime);font-weight:800;font-size:12px;padding-top:2px;letter-spacing:1px}
+.it b{color:#fff}
+.cat{font-size:10px;font-weight:800;letter-spacing:1.5px;padding:1px 6px;margin-left:6px;border:1px solid currentColor;vertical-align:2px}
+.hhead{display:flex;justify-content:space-between;align-items:center}
+.badge{border:1.5px solid currentColor;font-size:13px;font-weight:800;letter-spacing:3px;padding:5px 10px}
+.g{margin-top:18px}
+.gt{display:flex;justify-content:space-between;font-size:12px;letter-spacing:2px;color:var(--mut);margin-bottom:8px;font-weight:600}
+.gt b{color:#fff;font-size:15px;letter-spacing:.5px}
+.gt b span{font-size:10px;letter-spacing:2px;margin-left:8px}
+.zones{position:relative;display:flex;height:6px;margin-top:12px}
+.zones i{display:block;height:100%}
+.mk{position:absolute;top:-7px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--bg);border:3px solid var(--mint);box-shadow:0 0 12px rgba(63,217,168,.8)}
+.zl{font-size:10px;color:var(--dim);letter-spacing:1px;margin-top:14px}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+.mini div{border:1px solid rgba(63,217,168,.16);padding:11px 12px;background:rgba(7,9,13,.55)}
+.mini b{display:block;font-size:19px;font-weight:800;color:#fff}
+.mini span{font-size:11px;color:var(--mut)}
+.up{color:var(--lime)!important}.dn{color:var(--coral)!important}.am{color:var(--yel)!important}
+.chk{display:flex;flex-direction:column;gap:9px;margin-top:12px;font-size:13px;line-height:1.45}
+.chk div{display:grid;grid-template-columns:22px 1fr;gap:6px}
+.chk .y{color:var(--lime);font-weight:800}.chk .n{color:var(--coral);font-weight:800}
+.chk b{color:#fff}
+.chartbox{padding:12px 12px 6px}
+#chart{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:11px;color:var(--mut);letter-spacing:1px;margin:6px 6px 2px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:3px;margin-right:6px}
+.crow{display:grid;grid-template-columns:118px 1fr 74px;gap:8px;align-items:center;font-size:12px;margin-top:9px}
+.cl{color:#B7C1CB}
+.track{position:relative;height:12px;background:rgba(255,255,255,.03)}
+.track i{position:absolute;top:0;height:100%}
+.track:after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line2)}
+.crow b{text-align:right}
+.note{font-size:12px;color:#B7C1CB;margin-top:12px;line-height:1.5}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stats b{display:block;font-size:22px;font-weight:800;color:#fff}
+.stats span{font-size:11px;color:var(--mut)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:14px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bars b{font-size:11px;margin-bottom:3px}
+.bars i{display:block;width:100%;background:linear-gradient(var(--lime),#5c9a24)}
+.bars i.neg{background:var(--coral)}
+.bars span{font-size:10px;color:var(--mut);margin-top:5px;letter-spacing:1px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;font-size:11px;color:var(--dim);letter-spacing:1.2px;margin-top:22px;line-height:1.7}
+.err{color:var(--yel);font-size:12px;margin-top:8px}
+@media (max-width:1100px){.row{grid-template-columns:repeat(2,1fr)}.two,.three{grid-template-columns:1fr}}
+@media (max-width:560px){.row{grid-template-columns:1fr}.word{font-size:16px;letter-spacing:3px}.tag{margin:8px 0 0}.mini{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="bar">
+  <div><span class="word">MORPH <b>WATCH</b><i>/ $MORPH</i></span><span class="tag">INDEPENDENT HOLDER DASHBOARD</span></div>
+  <div class="chips" id="chips"></div>
+ </div>
+ <div class="sub">Auto-updates about every 8 hours from public on-chain and market data. Not affiliated with AlphaMorph. Not financial advice.</div>
+ <div id="err" class="err"></div>
+
+ <h2>▼ <b>PROJECT HEALTH</b> · ALPHA CHECK</h2>
+ <div class="row" id="tiles"></div>
+ <div class="two">
+  <div class="box" style="--c:var(--lime)"><div class="lab">▼ What shipped · from the project's public changelog</div><div class="log" id="log"></div></div>
+  <div class="box" style="--c:var(--cy)"><div class="hhead"><div class="lab">▼ Market health</div><div class="badge" id="verdict"></div></div><div id="gauges"></div><div class="mini" id="mini"></div></div>
+ </div>
+ <div class="three">
+  <div class="box" style="--c:var(--org)"><div class="lab">▼ Holder growth · real holders per day</div><div class="bars" id="bars"></div><div class="note" id="barnote"></div></div>
+  <div class="box" style="--c:var(--pink)"><div class="lab">▼ Holders</div><div class="stats" id="stats"></div></div>
+  <div class="box" style="--c:var(--yel)"><div class="lab">▼ Team &amp; treasury check</div><div class="chk" id="team"></div></div>
+ </div>
+
+ <h2>▼ <b>PRICE STORY</b> · ALPHA CHART</h2>
+ <div class="two" style="grid-template-columns:1.9fr 1fr">
+  <div class="box chartbox" style="--c:var(--mint)">
+   <div class="lab" style="margin:4px 6px">▼ $MORPH since launch · 4h candles · log scale · market cap in $K</div>
+   <div class="legend"><span><i style="background:var(--mint)"></i>4H CANDLES</span><span><i style="background:var(--yel)"></i>REAL HOLDERS, DAILY</span><span><i style="background:var(--uv)"></i>FIB RETRACE OF THE RUN TO THE HIGH</span><span><i style="background:var(--coral)"></i>7-DAY HIGH</span><span><i style="background:var(--lime)"></i>7-DAY LOW</span></div>
+   <svg id="chart" viewBox="0 0 1000 470" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+  <div class="box" style="--c:var(--coral)">
+   <div class="lab">▼ Who traded · last 24 hours</div>
+   <div style="font-size:11px;color:var(--dim);letter-spacing:1px;margin-top:6px">NET MORPH CHANGE, BY WALLET SIZE 24H AGO</div>
+   <div id="cohorts"></div>
+   <div class="note" id="flownote"></div>
+   <div class="lab" style="margin-top:18px">▼ Chart levels</div>
+   <div class="chk" id="levels"></div>
+  </div>
+ </div>
+
+ <div class="foot"><span>INDEPENDENT HOLDER DASHBOARD · NOT AFFILIATED WITH ALPHAMORPH · NOT FINANCIAL ADVICE</span><span>DATA: DEXSCREENER · GECKOTERMINAL · BLOCKSCOUT · HEY RESEARCH · ALPHAMORPH CHANGELOG</span></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmtK=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+Math.round(v);
+const fmtM=v=>(Math.abs(v)>=1e6?(v/1e6).toFixed(Math.abs(v)>=1e7?1:2)+'M':Math.abs(v)>=1e3?(v/1e3).toFixed(0)+'K':Math.round(v)+'');
+const pct=(v,d=1)=>(v>0?'+':'')+v.toFixed(d)+'%';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pt=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT';
+const day=t=>new Date(t).toLocaleDateString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric'}).toUpperCase();
+const ptDate=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
+const tone={green:'var(--lime)',amber:'var(--yel)',red:'var(--coral)'};
+
+async function load(){
+  const bust='?v='+Date.now();
+  const [d,h]=await Promise.all([fetch('data/latest.json'+bust).then(r=>r.json()),fetch('data/history.json'+bust).then(r=>r.json()).catch(()=>[])]);
+  render(d,h);
+}
+
+function render(d,hist){
+  const m=d.market,H=d.holders,C=d.chain,hey=d.hey,cl=d.changelog;
+  const launch=d.config.launchTs, dayN=Math.floor((Date.parse(d.generatedAt)-Date.parse('2026-11-12T08:00:00Z'))/864e5);
+  const next=Date.parse(d.generatedAt)+8*3600e3;
+  $('chips').innerHTML=`<div class="chip" style="color:var(--cy)">UPDATED ${pt(d.generatedAt).toUpperCase()}</div><div class="chip" style="color:var(--uv)">DAY ${dayN} SINCE LAUNCH</div><div class="chip" style="color:var(--lime)">NEXT ≈ ${pt(next).toUpperCase()}</div>`;
+  if(d.errors&&d.errors.length) $('err').textContent='Some data was unavailable at the last update; those sections show the most recent values the source returned.';
+
+  // tiles
+  const t=[];
+  t.push(['--lime','01','Research releases',cl?cl.researchReleases:'–',cl&&cl.items[0]?('latest '+day(cl.items.find(i=>/Research Release/.test(i.title))?.date||cl.items[0].date)):'']);
+  t.push(['--cy','02','Treasury in stables',C?fmtK(C.treasury.total):'–',C?`${fmtK(C.treasury.usdgRobinhood)} USDG + ${fmtK(C.treasury.usdcEthereum||0)} USDC`:'']);
+  t.push(['--pink','03','HEY builder rank',hey&&hey.rank?`#${hey.rank}<small> /${hey.ranked}</small>`:'–',hey&&hey.rank7d?`${hey.rank7d>hey.rank?'▲'+(hey.rank7d-hey.rank):hey.rank7d<hey.rank?'▼'+(hey.rank-hey.rank7d):'='} vs 7 days ago · score ${Math.round(hey.scores?.overall||0)}`:'']);
+  t.push(['--uv','04','Creator fees claimed',C?C.fees.claimedEth.toFixed(1)+'<small> ETH</small>':'–',C?`${C.fees.claims} claims · last ${day(C.fees.lastClaim)}`:'']);
+  t.push(['--org','05','Staking',C?fmtM(C.staking.staked)+'<small> iMORPH</small>':'–',C?`${C.staking.stakers} stakers · last fee payout ${day(C.staking.lastPayout)}`:'']);
+  $('tiles').innerHTML=t.map(([c,n,l,b,s])=>`<div class="box k" style="--c:var(${c})"><div class="lab"><em>${n}</em>${l}</div><div class="big">${b}</div><div class="s">${s}</div></div>`).join('');
+
+  // changelog
+  const catCol=c=>/Research/i.test(c)?'var(--lime)':/Production/i.test(c)?'var(--cy)':'var(--uv)';
+  $('log').innerHTML=cl?cl.items.slice(0,7).map(i=>`<div class="it"><div class="dt">${day(i.date)}</div><div><b>${esc(i.title)}</b><span class="cat" style="color:${catCol(i.category)}">${esc((i.category||'').toUpperCase())}</span></div></div>`).join(''):'<div class="it">Changelog unavailable at last update.</div>';
+
+  // health
+  const hh=d.health; $('verdict').textContent='● '+hh.verdict; $('verdict').style.color=hh.verdict==='HEALTHY'?'var(--lime)':hh.verdict==='WATCH'?'var(--yel)':'var(--coral)';
+  const gauge=(label,v,txt,z,tn,zones,pos,legend)=>`<div class="g"><div class="gt">${label}<b>${txt}<span style="color:${tone[tn]}">${z}</span></b></div><div class="zones">${zones.map(([w,c])=>`<i style="width:${w}%;background:var(${c})"></i>`).join('')}<span class="mk" style="left:${Math.max(1,Math.min(99,pos))}%"></span></div><div class="zl">${legend}</div></div>`;
+  const lm=hh.liqMcap.v, vm=hh.volMcap.v, vl=hh.volLiq.v;
+  const posLm=lm<5?lm/5*17:lm<10?17+(lm-5)/5*17:lm<20?34+(lm-10)/10*33:67+Math.min(1,(lm-20)/20)*33;
+  const posVm=vm<2?vm/2*10:vm<5?10+(vm-2)/3*10:vm<30?20+(vm-5)/25*45:vm<60?65+(vm-30)/30*20:85+Math.min(1,(vm-60)/60)*15;
+  const posVl=vl<.3?vl/.3*5:vl<3?5+(vl-.3)/2.7*45:vl<6?50+(vl-3)/3*25:75+Math.min(1,(vl-6)/6)*25;
+  $('gauges').innerHTML=
+    gauge('LIQUIDITY / MCAP',lm,lm.toFixed(1)+'%',hh.liqMcap.zone,hh.liqMcap.tone,[[17,'--coral'],[17,'--yel'],[33,'--lime'],[33,'--cy']],posLm,'FRAGILE &lt;5 · THIN 5–10 · HEALTHY 10–20 · DEEP 20+')+
+    gauge('24H VOLUME / MCAP',vm,vm.toFixed(1)+'%',hh.volMcap.zone,hh.volMcap.tone,[[10,'--coral'],[10,'--yel'],[45,'--lime'],[20,'--yel'],[15,'--coral']],posVm,'DEAD &lt;2 · QUIET 2–5 · ACTIVE 5–30 · HOT 30–60 · CHURN 60+')+
+    gauge('24H VOLUME / LIQUIDITY',vl,vl.toFixed(2)+'×',hh.volLiq.zone,hh.volLiq.tone,[[5,'--yel'],[45,'--lime'],[25,'--yel'],[25,'--coral']],posVl,'STALE &lt;0.3 · HEALTHY 0.3–3 · HOT 3–6 · OVERHEATED 6×+');
+  const ch=m.change?.h24??0;
+  $('mini').innerHTML=`<div><b>${fmtK(m.mcap)}</b><span>market cap · <span class="${ch>=0?'up':'dn'}">${pct(ch)} 24h</span></span></div><div><b>${fmtK(m.liq)}</b><span>liquidity</span></div><div><b>${fmtK(m.vol24)}</b><span>24h volume · ${m.txns24.buys||0} buys / ${m.txns24.sells||0} sells</span></div>`;
+
+  // holder growth: one point per PT day (first reading of the day), plus now
+  const pts=[...hist.filter(r=>r.real!=null)];
+  if(H) pts.push({t:d.generatedAt,real:H.real,holders:H.holders});
+  const byDay=new Map(); for(const r of pts){const k=ptDate(r.t); if(!byDay.has(k)) byDay.set(k,r);}
+  const days=[...byDay.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+  const last=pts[pts.length-1];
+  const diffs=[]; for(let i=1;i<days.length;i++) diffs.push([days[i-1][0],days[i][1].real-days[i-1][1].real,days[i][1].holders-days[i-1][1].holders]);
+  if(days.length&&last){diffs.push([days[days.length-1][0]+'*',last.real-days[days.length-1][1].real,last.holders-days[days.length-1][1].holders]);}
+  const show=diffs.slice(-7), mx=Math.max(4,...show.map(x=>Math.abs(x[1])));
+  $('bars').innerHTML=show.map(([k,dr,dh])=>{const dd=new Date(k.replace('*','')+'T12:00:00');const lab=dd.toLocaleDateString('en-US',{weekday:'short'}).toUpperCase()+(k.endsWith('*')?'*':'');return `<div><b style="color:${dr<0?'var(--coral)':'var(--lime)'}">${dr>0?'+':''}${dr}</b><i class="${dr<0?'neg':''}" style="height:${Math.max(3,Math.abs(dr)/mx*80)}px"></i><span>${lab}</span><span style="margin-top:2px">all ${dh>0?'+':''}${dh}</span></div>`}).join('');
+  const wk=days.length>7?days[days.length-8][1]:days[0]?.[1];
+  $('barnote').innerHTML=wk&&last?`Real holders ${wk.real} → <b style="color:#fff">${last.real}</b> over 7 days (${last.real-wk.real>=0?'+':''}${last.real-wk.real}). Real holder = a wallet with ${(d.config.realLine/1000).toFixed(0)}K+ MORPH (≈$100 at the Nov 25 price), contracts excluded. * = today so far.`:'';
+
+  // stats
+  $('stats').innerHTML=H?[
+    [H.holders,`all holders (${H.holders-H.holders24hAgo>=0?'+':''}${H.holders-H.holders24hAgo} in 24h)`],
+    [H.real,`real holders (${H.real-H.real24hAgo>=0?'+':''}${H.real-H.real24hAgo} in 24h)`],
+    [H.people,"people's wallets (no contracts)"],
+    [H.tiers[2],'wallets with 1M+ MORPH'],
+    [H.tiers[3],'wallets with 10M+ (1%+ of supply)'],
+    [H.top10Pct.toFixed(1)+'%','held by the top 10 wallets']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join(''):'<div>Holder data unavailable at last update.</div>';
+
+  // team & treasury
+  const B=d.config.baseline, rows=[];
+  if(H){const okL=H.balances.launcher>=B.launcherMorph-1, okF=H.balances.funded>=B.fundedMorph-1;
+    rows.push([okL&&okF,okL&&okF?'<b>No team MORPH sold.</b> Launcher and the team-funded wallet hold what they held.':`<b>Team wallet balance changed.</b> Launcher ${fmtM(H.balances.launcher)}, funded wallet ${fmtM(H.balances.funded)} MORPH.`]);}
+  if(C){rows.push([true,`<b>${fmtK(C.treasury.total)} treasury</b> in a 2-of-2 multisig: ${fmtK(C.treasury.usdgRobinhood)} USDG on Robinhood Chain, ${fmtK(C.treasury.usdcEthereum||0)} USDC on Ethereum.`]);
+    rows.push([true,`<b>${C.fees.claimedEth.toFixed(2)} ETH</b> in creator fees claimed since launch. Last claim ${pt(C.fees.lastClaim)}.`]);
+    const stale=(Date.now()-Date.parse(C.staking.lastPayout))/864e5;
+    rows.push([stale<7,`<b>Staking fee share:</b> ${fmtM(C.staking.payoutTotal)} MORPH paid in ${C.staking.payouts} payouts. Last payout ${day(C.staking.lastPayout)}${stale>=3?` (${Math.floor(stale)} days ago)`:''}.`]);}
+  $('team').innerHTML=rows.map(([ok,t])=>`<div><span class="${ok?'y':'n'}">${ok?'✓':'!'}</span><span>${t}</span></div>`).join('')||'<div>Unavailable at last update.</div>';
+
+  // cohorts
+  if(H){const co=H.flows24h.cohorts, keys=['≥10M','1–10M','311K–1M','<311K','New'], mxc=Math.max(1,...keys.map(k=>Math.abs(co[k].net)));
+    $('cohorts').innerHTML=keys.map(k=>{const v=co[k].net,w=Math.abs(v)/mxc*50;const lab=k==='New'?`NEW (${co[k].wallets})`:`${k} (${co[k].size})`;return `<div class="crow"><span class="cl">${lab}</span><span class="track"><i style="${v<0?`right:50%;width:${w}%;background:var(--coral)`:`left:50%;width:${w}%;background:var(--mint)`}"></i></span><b style="color:${v<0?'var(--coral)':'var(--mint)'}">${v>0?'+':''}${fmtM(v)}</b></div>`}).join('');
+    const f=H.flows24h, net=f.poolBought-f.poolSold, exited=keys.reduce((s,k)=>s+co[k].exited,0);
+    $('flownote').innerHTML=`Through the main pool: <b style="color:#fff">${fmtM(f.poolBought)} bought</b> vs <b style="color:#fff">${fmtM(f.poolSold)} sold</b> (net ${net>=0?'buying':'selling'} ${fmtM(Math.abs(net))}). ${exited} wallets sold out; ${co.New.wallets} new wallets bought in. Wallet-to-wallet transfers count too.`;}
+
+  drawChart(d.candles||[],days,last);
+}
+
+function drawChart(c,days,last){
+  const svg=$('chart'); if(!c.length){svg.innerHTML='<text x="20" y="40" fill="#7E8C99">Chart data unavailable at last update.</text>';return;}
+  const W=1000,Hh=470,L=58,R=86,T=26,B=40, cw=(W-L-R)/c.length;
+  const hi=Math.max(...c.map(x=>x[2])), lo=Math.min(...c.map(x=>x[3]));
+  const ymax=hi*1.25, ymin=Math.max(lo*0.8,1);
+  const Y=v=>T+(Math.log(ymax)-Math.log(Math.max(v,ymin)))/(Math.log(ymax)-Math.log(ymin))*(Hh-T-B);
+  const X=i=>L+i*cw+cw/2;
+  let s='';
+  // grid
+  const ticks=[1,2,5,10,15,25,50,100,150,250,400,600,1000,1500,2500,4000,6000,10000].filter(v=>v>ymin&&v<ymax);
+  for(const v of ticks) s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1C2630"/><text x="${L-8}" y="${Y(v)+4}" fill="#4A5763" font-size="11" text-anchor="end">$${v>=1000?(v/1000)+'M':v+'K'}</text>`;
+  // dates
+  let lastDay='';
+  c.forEach((x,i)=>{const dd=new Date(x[0]*1000);const k=dd.toLocaleDateString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric'}).toUpperCase();if(k!==lastDay&&dd.getUTCHours()<4){lastDay=k; if(i%2===0||c.length<60) s+=`<text x="${X(i)}" y="${Hh-14}" fill="#4A5763" font-size="10" text-anchor="middle">${k}</text>`;}});
+  // fib of run: swing low before the all-time high (after the first day) to the ATH
+  const athI=c.reduce((b,x,i)=>x[2]>c[b][2]?i:b,0); const start=Math.min(6,athI);
+  let swI=start; for(let i=start;i<=athI;i++) if(c[i][3]<c[swI][3]) swI=i;
+  const swLo=c[swI][3], ath=c[athI][2];
+  for(const f of [0.382,0.5,0.618]){const v=ath-(ath-swLo)*f; s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#9B7BFF" stroke-dasharray="5 5" stroke-opacity=".55"/><text x="${L+6}" y="${Y(v)-5}" fill="#9B7BFF" font-size="10">FIB ${f} · $${Math.round(v)}K</text>`;}
+  // 7-day range
+  const w7=c.slice(-42), h7=Math.max(...w7.map(x=>x[2])), l7=Math.min(...w7.map(x=>x[3])), i7=c.length-w7.length;
+  s+=`<line x1="${X(i7)}" x2="${W-R}" y1="${Y(h7)}" y2="${Y(h7)}" stroke="#FF5A4E" stroke-opacity=".8"/><line x1="${X(i7)}" x2="${W-R}" y1="${Y(l7)}" y2="${Y(l7)}" stroke="#B6FF4D" stroke-opacity=".7"/>`;
+  // volume
+  const vmax=Math.max(...c.map(x=>x[5]));
+  c.forEach((x,i)=>{const h=x[5]/vmax*50; s+=`<rect x="${X(i)-cw*0.35}" y="${Hh-B-h}" width="${cw*0.7}" height="${h}" fill="${x[4]>=x[1]?'#3FD9A8':'#FF5A4E'}" opacity=".18"/>`;});
+  // candles
+  c.forEach((x,i)=>{const up=x[4]>=x[1],col=up?'#3FD9A8':'#FF5A4E',y1=Y(Math.max(x[1],x[4])),y2=Y(Math.min(x[1],x[4]));s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${Y(x[2])}" y2="${Y(x[3])}" stroke="${col}" stroke-width="1"/><rect x="${X(i)-cw*0.32}" y="${y1}" width="${cw*0.64}" height="${Math.max(1,y2-y1)}" fill="${col}"/>`;});
+  // ATH label
+  s+=`<text x="${X(athI)}" y="${Y(ath)-8}" fill="#E4E8EC" font-size="11" text-anchor="middle">HIGH $${Math.round(ath)}K</text>`;
+  // real holders line (secondary scale)
+  if(days.length>1){const pts=days.map(([k,r])=>{const t=Date.parse(k+'T08:00:00Z')/1000;let i=c.findIndex(x=>x[0]>=t);if(i<0)i=c.length-1;return [X(i),r.real];});
+    if(last) pts.push([X(c.length-1),last.real]);
+    const rmax=Math.max(...pts.map(p=>p[1]))*1.15, rmin=Math.min(...pts.map(p=>p[1]))*0.7, Y2=v=>T+(rmax-v)/(rmax-rmin)*(Hh-T-B-60);
+    s+=`<polyline fill="none" stroke="#F4D35E" stroke-width="2" points="${pts.map(p=>p[0].toFixed(1)+','+Y2(p[1]).toFixed(1)).join(' ')}"/>`;
+    pts.forEach(p=>s+=`<circle cx="${p[0]}" cy="${Y2(p[1])}" r="2.6" fill="#F4D35E"/>`);
+    const lp=pts[pts.length-1]; let ry=Y2(lp[1])+4; const ny=Y(c[c.length-1][4])-8; if(Math.abs(ry-ny)<16) ry=ny+18; s+=`<text x="${W-R+4}" y="${ry}" fill="#F4D35E" font-size="11">${lp[1]} REAL</text>`;}
+  // now
+  const now=c[c.length-1][4]; s+=`<circle cx="${X(c.length-1)}" cy="${Y(now)}" r="4.5" fill="#fff"/><text x="${W-R+4}" y="${Y(now)-8}" fill="#fff" font-size="12" font-weight="700">NOW $${Math.round(now)}K</text>`;
+  svg.innerHTML=s;
+  // levels panel
+  const fib=f=>Math.round(ath-(ath-swLo)*f);
+  $('levels').innerHTML=[
+    ['y',`<b>7-day range:</b> $${Math.round(l7)}K – $${Math.round(h7)}K. Now $${Math.round(now)}K.`],
+    ['y',`<b>All-time high:</b> $${Math.round(ath)}K. Now ${((now/ath-1)*100).toFixed(0)}% from it.`],
+    ['y',`<b>Fib retrace of the $${Math.round(swLo)}K → $${Math.round(ath)}K run:</b> 0.382 = $${fib(.382)}K · 0.5 = $${fib(.5)}K · 0.618 = $${fib(.618)}K.`],
+  ].map(([k,t])=>`<div><span class="y">›</span><span>${t}</span></div>`).join('');
+}
+load().catch(e=>{$('err').textContent='Could not load data: '+e.message;});
+</script>
+</body>
+</html>
