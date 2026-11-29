@@ -18,7 +18,7 @@
 <meta name="twitter:image:alt" content="MORPH Watch: independent live scorecard for $MORPH">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%2307090D%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2220%22 text-anchor=%22middle%22 fill=%22%23B6FF4D%22 font-family=%22monospace%22 font-weight=%22800%22%3EM%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#07090D;--panel:#0D1218;--line:#1C2630;--line2:#26323E;--mut:#7E8C99;--txt:#E4E8EC;--dim:#4A5763;--lime:#B6FF4D;--uv:#9B7BFF;--cy:#2FD6E8;--coral:#FF5A4E;--yel:#F4D35E;--pink:#FF7AD9;--org:#FFAE72;--mint:#3FD9A8}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -109,10 +109,6 @@ h2 b{color:var(--txt)}
 .fill{display:flex;flex-direction:column;justify-content:space-between}
 .fill .dc{display:contents}
 .fill .g,.fill .prow,.fill .pchg,.fill .note{margin-top:14px}
-.hrow{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;margin-top:11px;font-size:13px;color:#B7C1CB}
-.hrow .tr{height:12px;background:rgba(255,255,255,.04)}
-.hrow .tr i{display:block;height:100%;background:var(--pink)}
-.hrow b{color:#fff;text-align:right;font-size:15px}
 .whale{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .whale:last-child{border-bottom:0}
 .whale .a{font-size:14px;color:#fff;font-weight:700}
@@ -132,18 +128,64 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
 .links a span{display:block;font-size:11px;color:var(--mut);margin-top:2px}
 .links a:hover{color:var(--lime)}
 
-.prow{display:grid;grid-template-columns:34px 1fr auto;gap:4px 10px;align-items:center;margin-top:12px}
 .pl{font-size:13px;font-weight:800;color:#fff}
 .pbar{display:flex;height:14px;background:rgba(255,255,255,.04)}
 .pbar i{display:block;height:100%}
-.pv{font-size:14px;white-space:nowrap}
-.pc{grid-column:2/4;font-size:11px;color:var(--mut)}
 .pchg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
 .pchg div{border:1px solid rgba(63,217,168,.16);background:rgba(7,9,13,.55);padding:9px 10px}
 .pchg span{display:block;font-size:10px;color:var(--mut);letter-spacing:2px;font-weight:700}
 .pchg b{font-size:20px;font-weight:800;color:#fff}
+
+/* HEY Research theme (their dark palette) */
+.box.hey{background:#0b0e11;border:1px solid #272d35;font-family:Geist,Inter,system-ui,sans-serif;color:#eef1f4}
+.box.hey:before{background:#c2fb03}
+.heyhead{display:flex;align-items:center;gap:10px;font-size:13px;color:#939ca8;font-weight:500}
+.heymark{background:#c2fb03;color:#0b0e11;font-weight:700;font-size:12px;padding:3px 7px;border-radius:4px;letter-spacing:.5px}
+.heytop{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.heytop>div{background:#14181d;border:1px solid #272d35;border-radius:8px;padding:12px 14px}
+.heytop small{display:block;font-size:11px;color:#939ca8;font-weight:500;letter-spacing:.3px;text-transform:uppercase}
+.heytop b{display:block;font-family:'Geist Mono',monospace;font-size:32px;font-weight:600;color:#eef1f4;line-height:1.15;margin-top:4px}
+.heytop b em{font-style:normal;font-size:16px;color:#939ca8;font-weight:500}
+.heytop span{font-size:12px;color:#aab2bd}
+.heytop .lime{color:#c2fb03}
+.hrow{display:grid;grid-template-columns:110px 1fr 58px;gap:10px;align-items:center;margin-top:11px;font-size:13px;color:#dce1e7}
+.hrow .tr{height:8px;background:#1b2026;border-radius:4px;overflow:hidden}
+.hrow .tr i{display:block;height:100%;background:#4ade80;border-radius:4px}
+.hrow b{color:#eef1f4;text-align:right;font-family:'Geist Mono',monospace;font-size:14px;font-weight:500}
+.hrow b em{font-style:normal;color:#939ca8;font-size:11px}
+.heynote{font-size:12px;color:#939ca8;margin-top:12px;line-height:1.5}
+.heynote a{color:#eef1f4}
+/* CertiK Skynet theme */
+.box.ck{background:#0f1116;border:1px solid #23262f;font-family:Inter,system-ui,sans-serif;color:#e7e8ee}
+.box.ck:before{background:#e5453d}
+.ckhead{display:flex;align-items:center;gap:10px;font-size:13px;color:#a2a3a6;font-weight:500}
+.ckmark{color:#fff;background:#e5453d;font-weight:700;font-size:11px;padding:3px 7px;border-radius:3px;letter-spacing:1.5px}
+.ckscore{display:flex;align-items:center;gap:14px;margin-top:14px}
+.ckscore .num{font-size:36px;font-weight:500;letter-spacing:-.4px;color:#2fa8e6}
+.ckscore .grade{all:unset;background:#047cb5;color:#fff;font-size:24px;font-weight:600;padding:2px 10px;border-radius:3px;filter:brightness(1.35)}
+.ckscore .lbl{font-size:12px;color:#a2a3a6;line-height:1.4}
+.ckscale{display:flex;gap:3px;margin-top:12px}
+.ckscale i{flex:1;height:5px;border-radius:2px;opacity:.35}
+.ckscale i.on{opacity:1;box-shadow:0 0 0 1px #fff3}
+.ckscale+div{display:flex;justify-content:space-between;font-size:10px;color:#6a7282;margin-top:4px}
+.ckrows{display:flex;flex-direction:column;gap:8px;margin-top:14px;font-size:13px}
+.ckrows div{display:grid;grid-template-columns:20px 1fr;gap:6px}
+.ckrows .x{color:#d94828;font-weight:700}.ckrows .v{color:#258c67;font-weight:700}
+.cknote{font-size:11.5px;color:#6a7282;margin-top:12px;line-height:1.5}.cknote a{color:#e7e8ee}
+/* pressure: winner first */
+.prow{display:grid;grid-template-columns:42px 1fr;gap:6px 12px;align-items:center;margin-top:12px;padding:10px 12px;border-left:4px solid var(--w);background:var(--wb)}
+.prow.buy{--w:#3FD9A8;--wb:rgba(63,217,168,.09)}.prow.sell{--w:#FF5A4E;--wb:rgba(255,90,78,.09)}.prow.even{--w:#F4D35E;--wb:rgba(244,211,94,.07)}
+.pl{font-size:15px;font-weight:800;color:#fff}
+.pwin{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pwin b{font-size:17px;font-weight:800;color:var(--w);letter-spacing:1px}
+.pwin span{font-size:12px;color:var(--mut)}
+.pbar{grid-column:2;display:flex;height:8px;background:rgba(255,255,255,.04)}
+.pbar i{display:block;height:100%}
+.pchg div.up{background:rgba(63,217,168,.10);border-color:rgba(63,217,168,.45)}
+.pchg div.dn{background:rgba(255,90,78,.10);border-color:rgba(255,90,78,.45)}
+.zchip{font-size:10px;letter-spacing:2px;padding:2px 6px;margin-left:8px;border:1px solid currentColor;vertical-align:2px}
 @media (max-width:1100px){.links{grid-template-columns:1fr}.row{grid-template-columns:repeat(2,1fr)}.two,.three,.two.wide{grid-template-columns:1fr}}
-@media (max-width:560px){.crow{grid-template-columns:92px minmax(0,1fr) 58px;font-size:11px}.prow{grid-template-columns:30px minmax(0,1fr) auto}.pv{font-size:12px}.ticker b{font-size:18px!important}.pchg b{font-size:16px}.whale .p{font-size:18px}.hrow{grid-template-columns:90px 1fr 36px}.chip{font-size:10px;padding:4px 7px;letter-spacing:1px}.row{grid-template-columns:1fr 1fr;gap:8px}.k{padding:12px}.k .big{font-size:26px}.k .s{font-size:11px}.ticker{grid-template-columns:1fr 1fr 1fr;gap:6px}.ticker div{padding:10px 8px}.ticker b{font-size:20px}.ticker span{font-size:9px;letter-spacing:1px}.clock .ago{font-size:20px}.wrap{padding:0 12px 24px}.legend{display:none}.box{padding:14px}.word{font-size:16px;letter-spacing:3px}.tag{margin:8px 0 0}.mini{grid-template-columns:1fr}}
+@media (max-width:560px){.crow{grid-template-columns:92px minmax(0,1fr) 58px;font-size:11px}.prow{grid-template-columns:36px minmax(0,1fr)}.ticker b{font-size:18px!important}.pchg b{font-size:16px}.whale .p{font-size:18px}.hrow{grid-template-columns:90px 1fr 52px}.heytop b{font-size:26px}.chip{font-size:10px;padding:4px 7px;letter-spacing:1px}.row{grid-template-columns:1fr 1fr;gap:8px}.k{padding:12px}.k .big{font-size:26px}.k .s{font-size:11px}.ticker{grid-template-columns:1fr 1fr 1fr;gap:6px}.ticker div{padding:10px 8px}.ticker b{font-size:20px}.ticker span{font-size:9px;letter-spacing:1px}.clock .ago{font-size:20px}.wrap{padding:0 12px 24px}.legend{display:none}.box{padding:14px}.word{font-size:16px;letter-spacing:3px}.tag{margin:8px 0 0}.mini{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -164,8 +206,8 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
  <div class="two">
   <div class="stack">
    <div class="box" style="--c:var(--lime)"><div class="lab">▼ Top 3 wallets · % of supply · last move</div><div id="whales"></div></div>
-   <div class="box" style="--c:var(--cy)"><div class="lab">▼ CertiK Skynet · security score</div><div id="certik"></div></div>
-   <div class="box" style="--c:var(--pink)"><div class="lab">▼ HEY Research · builder scorecard</div><div id="heycard"></div></div>
+   <div class="box ck"><div class="ckhead"><span class="ckmark">CERTIK</span><span>Skynet security score</span></div><div id="certik"></div></div>
+   <div class="box hey"><div class="heyhead"><span class="heymark">HEY</span><span>Research · Builder Radar</span></div><div id="heycard"></div></div>
   </div>
   <div class="box fill" style="--c:var(--cy)"><div class="hhead"><div class="lab">▼ Market health</div><div class="badge" id="verdict"></div></div><div id="gauges" class="dc"></div><div class="lab" style="margin-top:22px">▼ Buy / sell pressure · by dollar size</div><div id="press" class="dc"></div></div>
  </div>
@@ -294,7 +336,7 @@ function render(d,hist){
 
   // health
   const hh=d.health; $('verdict').textContent='● '+hh.verdict; $('verdict').style.color=hh.verdict==='HEALTHY'?'var(--lime)':hh.verdict==='WATCH'?'var(--yel)':'var(--coral)';
-  const gauge=(label,v,txt,z,tn,zones,pos,legend)=>`<div class="g"><div class="gt">${label}<b>${txt}<span style="color:${tone[tn]}">${z}</span></b></div><div class="zones">${zones.map(([w,c])=>`<i style="width:${w}%;background:var(${c})"></i>`).join('')}<span class="mk" style="left:${Math.max(1,Math.min(99,pos))}%"></span></div><div class="zl">${legend}</div></div>`;
+  const gauge=(label,v,txt,z,tn,zones,pos,legend)=>`<div class="g"><div class="gt">${label}<b>${txt}<span class="zchip" style="color:${tone[tn]};background:color-mix(in srgb,${tone[tn]} 14%,transparent)">${z}</span></b></div><div class="zones">${zones.map(([w,c])=>`<i style="width:${w}%;background:var(${c})"></i>`).join('')}<span class="mk" style="left:${Math.max(1,Math.min(99,pos))}%"></span></div><div class="zl">${legend}</div></div>`;
   const lm=hh.liqMcap.v, vm=hh.volMcap.v, vl=hh.volLiq.v;
   const posLm=lm<5?lm/5*17:lm<10?17+(lm-5)/5*17:lm<20?34+(lm-10)/10*33:67+Math.min(1,(lm-20)/20)*33;
   const posVm=vm<2?vm/2*10:vm<5?10+(vm-2)/3*10:vm<30?20+(vm-5)/25*45:vm<60?65+(vm-30)/30*20:85+Math.min(1,(vm-60)/60)*15;
@@ -304,30 +346,30 @@ function render(d,hist){
     gauge('24H VOLUME / MCAP',vm,vm.toFixed(1)+'%',hh.volMcap.zone,hh.volMcap.tone,[[10,'--coral'],[10,'--yel'],[45,'--lime'],[20,'--yel'],[15,'--coral']],posVm,'DEAD &lt;2 · QUIET 2–5 · ACTIVE 5–30 · HOT 30–60 · CHURN 60+')+
     gauge('24H VOLUME / LIQUIDITY',vl,vl.toFixed(2)+'×',hh.volLiq.zone,hh.volLiq.tone,[[5,'--yel'],[45,'--lime'],[25,'--yel'],[25,'--coral']],posVl,'STALE &lt;0.3 · HEALTHY 0.3–3 · HOT 3–6 · OVERHEATED 6×+');
 
-  // buy/sell pressure
+  // buy/sell pressure: who's winning each window, at a glance
   const P=d.pressure;
   if(P){const ws=P.windows;
-    const rows=ws.map(w=>{const tot=w.buyUsd+w.sellUsd||1, bp=w.buyUsd/tot*100;
-      return `<div class="prow"><span class="pl">${w.h}H</span><div class="pbar"><i style="width:${bp}%;background:var(--mint)"></i><i style="width:${100-bp}%;background:var(--coral)"></i></div><span class="pv"><b class="up">${fmtK(w.buyUsd)}</b> / <b class="dn">${fmtK(w.sellUsd)}</b></span><span class="pc">${w.buys} buys · ${w.sells} sells${w.complete?'':' (partial)'}</span></div>`;}).join('');
+    const rows=ws.map(w=>{const tot=w.buyUsd+w.sellUsd||1, bp=w.buyUsd/tot*100, net=w.buyUsd-w.sellUsd, even=Math.abs(net)<tot*0.02;
+      const cls=even?'even':net>0?'buy':'sell', head=even?'BALANCED':net>0?`BUYERS +${fmtK(net)}`:`SELLERS +${fmtK(-net)}`;
+      return `<div class="prow ${cls}"><span class="pl">${w.h}H</span><div class="pwin"><b>${head}</b><span>${fmtK(w.buyUsd)} bought · ${fmtK(w.sellUsd)} sold · ${w.buys}/${w.sells} trades${w.complete?'':' (partial)'}</span></div><span></span><div class="pbar"><i style="width:${bp}%;background:var(--mint)"></i><i style="width:${100-bp}%;background:var(--coral)"></i></div></div>`;}).join('');
     const chg=[['1H',P.change1h],...ws.map(w=>[w.h+'H',w.h===24&&P.change24h!=null?P.change24h:w.change])];
-    const cells=chg.map(([k,v])=>`<div><span>${k}</span><b class="${v==null?'':v>=0?'up':'dn'}">${v==null?'–':pct(v)}</b></div>`).join('');
-    const read=ws.map(w=>({h:w.h,net:w.buyUsd-w.sellUsd}));
-    const say=read.map(r=>`${r.h}h ${r.net>=0?'buyers':'sellers'} ahead ${fmtK(Math.abs(r.net))}`).join(' · ');
-    $('press').innerHTML=rows+`<div class="pchg">${cells}</div><div class="note">Net by dollars: ${say}. Main pool trades only. Updated ${pt(P.at)}.</div>`;
+    const cells=chg.map(([k,v])=>`<div class="${v==null?'':v>=0?'up':'dn'}"><span>${k} PRICE</span><b class="${v==null?'':v>=0?'up':'dn'}">${v==null?'–':pct(v)}</b></div>`).join('');
+    $('press').innerHTML=rows+`<div class="pchg">${cells}</div><div class="note" style="color:var(--dim)">Green = buyers spent more, red = sellers did. Main pool trades, dollar-weighted. Updated ${pt(P.at)}.</div>`;
   } else $('press').innerHTML='<div class="note">Loading trades…</div>';
 
-  // HEY scorecard
-  if(hey&&hey.scores){const sc=hey.scores, mv=hey.rank7d?hey.rank7d-hey.rank:0;
-    $('heycard').innerHTML=`<div class="grade"><b style="color:var(--pink)">${Math.round(sc.overall)}</b><span>overall · <b style="color:#fff;font-size:15px">#${hey.rank}</b> of ${hey.ranked}${mv?` · <span class="${mv>0?'up':'dn'}">${mv>0?'▲':'▼'}${Math.abs(mv)} this week</span>`:''}</span></div>`+
-    [['Development',sc.development],['On-chain',sc.onchain],['Research',sc.research]].map(([k,v])=>`<div class="hrow"><span>${k}</span><div class="tr"><i style="width:${Math.min(100,v)}%"></i></div><b>${Math.round(v)}</b></div>`).join('')+
-    `<div class="note" style="color:var(--dim)">HEY weights it 65% development · 20% on-chain · 15% research.${hey.lastShippedAt?' Last shipped '+new Date(hey.lastShippedAt.slice(0,10)+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).toUpperCase()+'.':''} <a href="https://heyresearch.xyz/project/alphamorph" target="_blank" rel="noopener">View on HEY ↗</a></div>`;}
-  else $('heycard').innerHTML='<div class="note">HEY data unavailable at last update.</div>';
+  // HEY scorecard (HEY's own palette)
+  if(hey&&hey.scores){const sc=hey.scores, mv=hey.rank7d?hey.rank7d-hey.rank:0, topPct=Math.max(1,Math.ceil(hey.rank/hey.ranked*100));
+    const shipped=hey.lastShippedAt?new Date(hey.lastShippedAt.slice(0,10)+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}):'';
+    $('heycard').innerHTML=`<div class="heytop"><div><small>Rank</small><b class="lime">#${hey.rank}<em> of ${hey.ranked}</em></b><span>Top ${topPct}% of builders${mv?` · <span style="color:${mv>0?'#4ade80':'#ff8a80'}">${mv>0?'▲':'▼'} ${Math.abs(mv)} places this week</span>`:''}</span></div><div><small>Builder score</small><b>${Math.round(sc.overall)}<em> /100</em></b><span>HEY's grade that sets the rank</span></div></div>`+
+    [['Development',sc.development],['On-chain',sc.onchain],['Research',sc.research]].map(([k,v])=>`<div class="hrow"><span>${k}</span><div class="tr"><i style="width:${Math.min(100,v)}%"></i></div><b>${Math.round(v)}<em>/100</em></b></div>`).join('')+
+    `<div class="heynote">Score = 65% development + 20% on-chain + 15% research.${shipped?' Last shipped '+shipped+'.':''} <a href="https://heyresearch.xyz/project/alphamorph" target="_blank" rel="noopener">View on HEY ↗</a></div>`;}
+  else $('heycard').innerHTML='<div class="heynote">HEY data unavailable at last update.</div>';
 
   // top 3 wallets
   const tp=H&&H.top3;
   $('whales').innerHTML=tp&&tp.length?tp.map(w=>`<div class="whale"><div class="a">${w.addr}${w.team?' <span class="cat" style="color:var(--yel)">TEAM-FUNDED</span>':''}</div><div class="p">${w.pct.toFixed(2)}%</div><div class="m">${fmtM(w.morph)} MORPH · last move: ${w.last?`<b class="${/bought|received/.test(w.last.kind)?'up':'dn'}">${w.last.kind} ${fmtM(w.last.amount)}</b> ${day(w.last.ts)}`:'n/a'}</div></div>`).join('')+'<div class="note" style="color:var(--dim)">Largest personal wallets (contracts and pools excluded). "FOMO" app tags aren\'t on-chain, so this ranks by size only.</div>':'<div class="note">Refreshes with the next holder update.</div>';
-  // certik
-  $('certik').innerHTML=CK?`<div class="grade"><b>${CK.grade}</b><span>score ${CK.score}${CK.partial?' · partial rating':''}</span></div><div class="chk"><div><span class="n">✗</span><span>${CK.audit}.</span></div><div><span class="n">✗</span><span>${CK.kyc}.</span></div><div><span class="${CK.verifiedContract?'y':'n'}">${CK.verifiedContract?'✓':'✗'}</span><span>${CK.verifiedContract?'Verified contract badge.':'No verified contract badge.'} ${CK.monitoring}.</span></div></div><div class="note" style="color:var(--dim)">Skynet scores are automated, not an audit. Listed ${CK.listed}; checked ${CK.checkedAt}. <a href="${CK.url}" target="_blank" rel="noopener">View on CertiK ↗</a></div>`:'';
+  // certik (CertiK Skynet palette)
+  $('certik').innerHTML=CK?`<div class="ckscore"><span class="num">${CK.score}</span><span class="grade">${CK.grade}</span><span class="lbl">Skynet Score${CK.partial?'<br>partial rating':''}</span></div><div class="ckrows"><div><span class="x">✕</span><span>${CK.audit}.</span></div><div><span class="x">✕</span><span>${CK.kyc}.</span></div><div><span class="${CK.verifiedContract?'v':'x'}">${CK.verifiedContract?'✓':'✕'}</span><span>${CK.verifiedContract?'Verified contract.':'No verified contract.'} ${CK.monitoring}.</span></div></div><div class="cknote">Automated score, not an audit. Listed ${CK.listed} · checked ${CK.checkedAt}. <a href="${CK.url}" target="_blank" rel="noopener">View on CertiK ↗</a></div>`:'';
 
   // holder growth: one point per PT day (first reading of the day), plus now
   const pts=[...hist.filter(r=>r.real!=null)];
