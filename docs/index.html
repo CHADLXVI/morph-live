@@ -92,6 +92,7 @@ h2 b{color:var(--txt)}
  </div>
  <div class="sub">Auto-updates about every 8 hours from public on-chain and market data. Not affiliated with AlphaMorph. Not financial advice.</div>
  <div id="err" class="err"></div>
+ <div id="live" class="err" style="color:var(--mint)"></div>
 
  <h2>▼ <b>PROJECT HEALTH</b> · ALPHA CHECK</h2>
  <div class="row" id="tiles"></div>
@@ -125,7 +126,8 @@ h2 b{color:var(--txt)}
  <div class="foot"><span>INDEPENDENT HOLDER DASHBOARD · NOT AFFILIATED WITH ALPHAMORPH · NOT FINANCIAL ADVICE</span><span>DATA: DEXSCREENER · GECKOTERMINAL · BLOCKSCOUT · HEY RESEARCH · ALPHAMORPH CHANGELOG</span></div>
 </div>
 
-<script>
+<script type="module">
+import { market as liveMarket, health as liveHealth, holdersAndFlows, teamTreasuryStaking } from './lib/core.mjs';
 const $=id=>document.getElementById(id);
 const fmtK=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+Math.round(v);
 const fmtM=v=>(Math.abs(v)>=1e6?(v/1e6).toFixed(Math.abs(v)>=1e7?1:2)+'M':Math.abs(v)>=1e3?(v/1e3).toFixed(0)+'K':Math.round(v)+'');
@@ -140,6 +142,20 @@ async function load(){
   const bust='?v='+Date.now();
   const [d,h]=await Promise.all([fetch('data/latest.json'+bust).then(r=>r.json()),fetch('data/history.json'+bust).then(r=>r.json()).catch(()=>[])]);
   render(d,h);
+  // If the server snapshot of on-chain data is missing or older than 9 hours,
+  // refresh it right here in the visitor's browser from Blockscout's public API.
+  const age=k=>d.asOf&&d.asOf[k]?Date.now()-Date.parse(d.asOf[k]):Infinity;
+  const force=new URLSearchParams(location.search).has('live');
+  if(force||age('holders')>9*3600e3||age('chain')>9*3600e3||!d.holders||!d.chain){
+    $('live').textContent='Refreshing holder, treasury and staking numbers live from the block explorer…';
+    try{
+      const m=await liveMarket(); const [H,C]=await Promise.all([holdersAndFlows(m.price),teamTreasuryStaking()]);
+      const now=new Date().toISOString();
+      d.market=m; d.health=liveHealth(m); d.holders=H; d.chain=C; d.asOf={...(d.asOf||{}),holders:now,chain:now};
+      d.liveAt=now; render(d,h);
+      $('live').textContent='Holder, treasury and staking numbers were refreshed live in your browser at '+pt(now)+'.';
+    }catch(e){ $('live').textContent='Live refresh failed ('+e.message.slice(0,80)+'); showing the last saved snapshot.'; }
+  }
 }
 
 function render(d,hist){
@@ -147,7 +163,10 @@ function render(d,hist){
   const launch=d.config.launchTs, dayN=Math.floor((Date.parse(d.generatedAt)-Date.parse('2026-11-12T08:00:00Z'))/864e5);
   const next=Date.parse(d.generatedAt)+8*3600e3;
   $('chips').innerHTML=`<div class="chip" style="color:var(--cy)">UPDATED ${pt(d.generatedAt).toUpperCase()}</div><div class="chip" style="color:var(--uv)">DAY ${dayN} SINCE LAUNCH</div><div class="chip" style="color:var(--lime)">NEXT ≈ ${pt(next).toUpperCase()}</div>`;
-  if(d.errors&&d.errors.length) $('err').textContent='Some data was unavailable at the last update; those sections show the most recent values the source returned.';
+  const names={holders:'holder and trading-flow data',chain:'treasury, team and staking data',candles:'chart data',hey:'HEY rank',changelog:'changelog'};
+  const stale=Object.entries(d.asOf||{}).filter(([k,v])=>v&&v!==d.generatedAt&&v!==d.liveAt).map(([k,v])=>`${names[k]||k} is from ${pt(v)}`);
+  $('err').textContent='';
+  if(stale.length) $('err').textContent='Some sources didn\'t respond on the last update, so the last good values are shown: '+stale.join('; ')+'.';
 
   // tiles
   const t=[];

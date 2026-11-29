@@ -23,6 +23,8 @@ jobs:
         with:
           node-version: '20'
       - name: Collect data
+        env:
+          BLOCKSCOUT_API_KEY: ${{ secrets.BLOCKSCOUT_API_KEY }}
         run: node scripts/collect.mjs
       - name: Commit updated data
         run: |
