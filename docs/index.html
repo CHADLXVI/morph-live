@@ -104,7 +104,13 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
 .grade{display:flex;align-items:baseline;gap:12px;margin-top:10px}
 .grade b{font-size:34px;font-weight:800;color:var(--cy)}
 .grade span{font-size:13px;color:var(--mut)}
-@media (max-width:1100px){.row{grid-template-columns:repeat(2,1fr)}.two,.three{grid-template-columns:1fr}}
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.links h3{font-size:11px;letter-spacing:2.4px;color:var(--mut);font-weight:700;margin-bottom:8px}
+.links a{display:block;text-decoration:none;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;color:#fff}
+.links a:last-child{border-bottom:0}
+.links a span{display:block;font-size:11px;color:var(--mut);margin-top:2px}
+.links a:hover{color:var(--lime)}
+@media (max-width:1100px){.links{grid-template-columns:1fr}.row{grid-template-columns:repeat(2,1fr)}.two,.three{grid-template-columns:1fr}}
 @media (max-width:560px){.chip{font-size:10px;padding:4px 7px;letter-spacing:1px}.row{grid-template-columns:1fr 1fr;gap:8px}.k{padding:12px}.k .big{font-size:26px}.k .s{font-size:11px}.ticker{grid-template-columns:1fr 1fr 1fr;gap:6px}.ticker div{padding:10px 8px}.ticker b{font-size:20px}.ticker span{font-size:9px;letter-spacing:1px}.clock .ago{font-size:20px}.wrap{padding:0 12px 24px}.legend{display:none}.box{padding:14px}.word{font-size:16px;letter-spacing:3px}.tag{margin:8px 0 0}.mini{grid-template-columns:1fr}}
 </style>
 </head>
@@ -154,7 +160,33 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
   </div>
  </div>
 
- <div class="foot"><span>INDEPENDENT HOLDER DASHBOARD · NOT AFFILIATED WITH ALPHAMORPH · NOT FINANCIAL ADVICE</span><span>DATA: DEXSCREENER · GECKOTERMINAL · BLOCKSCOUT · HEY RESEARCH · ALPHAMORPH CHANGELOG</span></div>
+ <h2>▼ <b>LINKS</b> · CHECK IT YOURSELF</h2>
+ <div class="links">
+  <div class="box" style="--c:var(--lime)"><h3>ALPHAMORPH · OFFICIAL</h3>
+   <a href="https://alphamorph.si/" target="_blank" rel="noopener">alphamorph.si ↗<span>Project home</span></a>
+   <a href="https://alphamorph.si/docs" target="_blank" rel="noopener">Docs ↗<span>How the paper-trading brain, staking and fees work</span></a>
+   <a href="https://alphamorph.si/thesis" target="_blank" rel="noopener">Thesis ↗<span>Why they're building it</span></a>
+   <a href="https://alphamorph.si/changelog" target="_blank" rel="noopener">Changelog ↗<span>Every release, dated (RSS: /changelog.xml)</span></a>
+   <a href="https://lab.alphamorph.si/" target="_blank" rel="noopener">Brain Lab ↗<span>Live AI decisions, public</span></a>
+   <a href="https://lab.alphamorph.si/developers/" target="_blank" rel="noopener">Lab API for developers ↗<span>Pull the decision data yourself</span></a>
+   <a href="https://x.com/alphamorpheus" target="_blank" rel="noopener">X · @alphamorpheus ↗<span>Build updates</span></a>
+  </div>
+  <div class="box" style="--c:var(--uv)"><h3>RESEARCH · OPEN DATA</h3>
+   <a href="https://huggingface.co/alphamorph" target="_blank" rel="noopener">Hugging Face · alphamorph ↗<span>Published research datasets</span></a>
+   <a href="https://huggingface.co/datasets/alphamorph/alphamorph-research-r0" target="_blank" rel="noopener">Research dataset R0 ↗<span>First open release</span></a>
+   <a href="https://explorer.twigpine.com/repos/z6Mkq8iCmFCJCGdroHB5SFpwJzUPR8KBTNgEQV7Hbqus3nch/alphamorph-research" target="_blank" rel="noopener">Twigpine · alphamorph-research ↗<span>Research code repository</span></a>
+   <a href="https://heyresearch.xyz/project/alphamorph" target="_blank" rel="noopener">HEY Research · AlphaMorph ↗<span>Builder score and rank</span></a>
+  </div>
+  <div class="box" style="--c:var(--cy)"><h3>ON-CHAIN · MARKET · SECURITY</h3>
+   <a href="https://robinhoodchain.blockscout.com/token/0x6dbe95076584f869dd09a44131e9a3c13f34d7d6" target="_blank" rel="noopener">Blockscout · $MORPH token ↗<span>Holders, transfers, contract</span></a>
+   <a href="https://dexscreener.com/robinhood/0x7b0387269da3492dd2e0d66a0af8fc0ff1b3c01f4a938ddc2f43b02a22d184be" target="_blank" rel="noopener">DexScreener · MORPH/WETH ↗<span>Live chart and trades</span></a>
+   <a href="https://robinhoodchain.blockscout.com/address/0xC138b86C8178928914a6Fd342d764000827268d7" target="_blank" rel="noopener">Treasury Safe (multisig) ↗<span>USDG treasury on Robinhood Chain</span></a>
+   <a href="https://eth.blockscout.com/address/0xC138b86C8178928914a6Fd342d764000827268d7" target="_blank" rel="noopener">Treasury Safe on Ethereum ↗<span>USDC side of the treasury</span></a>
+   <a href="https://skynet.certik.com/projects/alphamorph" target="_blank" rel="noopener">CertiK Skynet · alphamorph ↗<span>Automated security score</span></a>
+  </div>
+ </div>
+
+ <div class="foot"><span>INDEPENDENT HOLDER DASHBOARD · NOT AFFILIATED WITH ALPHAMORPH · NOT FINANCIAL ADVICE</span><span>DATA: DEXSCREENER · GECKOTERMINAL · BLOCKSCOUT · HEY RESEARCH · ALPHAMORPH CHANGELOG · CERTIK SKYNET</span></div>
 </div>
 
 <script type="module">
