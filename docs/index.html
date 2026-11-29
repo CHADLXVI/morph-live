@@ -110,6 +110,17 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
 .links a:last-child{border-bottom:0}
 .links a span{display:block;font-size:11px;color:var(--mut);margin-top:2px}
 .links a:hover{color:var(--lime)}
+
+.prow{display:grid;grid-template-columns:34px 1fr auto;gap:4px 10px;align-items:center;margin-top:12px}
+.pl{font-size:13px;font-weight:800;color:#fff}
+.pbar{display:flex;height:14px;background:rgba(255,255,255,.04)}
+.pbar i{display:block;height:100%}
+.pv{font-size:14px;white-space:nowrap}
+.pc{grid-column:2/4;font-size:11px;color:var(--mut)}
+.pchg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.pchg div{border:1px solid rgba(63,217,168,.16);background:rgba(7,9,13,.55);padding:9px 10px}
+.pchg span{display:block;font-size:10px;color:var(--mut);letter-spacing:2px;font-weight:700}
+.pchg b{font-size:20px;font-weight:800;color:#fff}
 @media (max-width:1100px){.links{grid-template-columns:1fr}.row{grid-template-columns:repeat(2,1fr)}.two,.three{grid-template-columns:1fr}}
 @media (max-width:560px){.chip{font-size:10px;padding:4px 7px;letter-spacing:1px}.row{grid-template-columns:1fr 1fr;gap:8px}.k{padding:12px}.k .big{font-size:26px}.k .s{font-size:11px}.ticker{grid-template-columns:1fr 1fr 1fr;gap:6px}.ticker div{padding:10px 8px}.ticker b{font-size:20px}.ticker span{font-size:9px;letter-spacing:1px}.clock .ago{font-size:20px}.wrap{padding:0 12px 24px}.legend{display:none}.box{padding:14px}.word{font-size:16px;letter-spacing:3px}.tag{margin:8px 0 0}.mini{grid-template-columns:1fr}}
 </style>
@@ -134,7 +145,7 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
    <div class="box" style="--c:var(--lime)"><div class="lab">▼ Top 3 wallets · % of supply · last move</div><div id="whales"></div></div>
    <div class="box" style="--c:var(--cy)"><div class="lab">▼ CertiK Skynet · security score</div><div id="certik"></div></div>
   </div>
-  <div class="box" style="--c:var(--cy)"><div class="hhead"><div class="lab">▼ Market health</div><div class="badge" id="verdict"></div></div><div id="gauges"></div></div>
+  <div class="box" style="--c:var(--cy)"><div class="hhead"><div class="lab">▼ Market health</div><div class="badge" id="verdict"></div></div><div id="gauges"></div><div class="lab" style="margin-top:26px">▼ Buy / sell pressure · by dollar size</div><div id="press"></div></div>
  </div>
  <details class="box" style="--c:var(--lime);margin-top:12px"><summary><span class="lab">▼ What shipped · <span id="shipcount"></span></span><span class="tg">SHOW</span></summary><div class="log" id="log"></div></details>
  <div class="three">
@@ -190,7 +201,7 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
 </div>
 
 <script type="module">
-import { market as liveMarket, health as liveHealth, holdersAndFlows, teamTreasuryStaking } from './lib/core.mjs';
+import { market as liveMarket, health as liveHealth, pressure as livePressure, holdersAndFlows, teamTreasuryStaking } from './lib/core.mjs';
 const $=id=>document.getElementById(id);
 const fmtK=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+Math.round(v);
 const fmtM=v=>(Math.abs(v)>=1e6?(v/1e6).toFixed(Math.abs(v)>=1e7?1:2)+'M':Math.abs(v)>=1e3?(v/1e3).toFixed(0)+'K':Math.round(v)+'');
@@ -210,7 +221,8 @@ async function load(){
   const [d,h,lv,ck]=await Promise.all([fetch('data/latest.json'+bust).then(r=>r.json()),fetch('data/history.json'+bust).then(r=>r.json()).catch(()=>[]),fetch('data/levels.json'+bust).then(r=>r.json()).catch(()=>null),fetch('data/certik.json'+bust).then(r=>r.json()).catch(()=>null)]);
   LV=lv; CK=ck; render(d,h); setInterval(()=>clock(d),60e3);
   // Market numbers are cheap to fetch, so always pull them live for the ticker.
-  liveMarket().then(m=>{d.market=m;d.health=liveHealth(m);d.marketLiveAt=new Date().toISOString();render(d,h);}).catch(()=>{});
+  liveMarket().then(async m=>{d.market=m;d.health=liveHealth(m);d.marketLiveAt=new Date().toISOString();render(d,h);
+    try{d.pressure=await livePressure(m);render(d,h);}catch(e){}}).catch(()=>{});
   // If the server snapshot of on-chain data is missing or older than 9 hours,
   // refresh it right here in the visitor's browser from Blockscout's public API.
   const age=k=>d.asOf&&d.asOf[k]?Date.now()-Date.parse(d.asOf[k]):Infinity;
@@ -269,6 +281,18 @@ function render(d,hist){
     gauge('LIQUIDITY / MCAP',lm,lm.toFixed(1)+'%',hh.liqMcap.zone,hh.liqMcap.tone,[[17,'--coral'],[17,'--yel'],[33,'--lime'],[33,'--cy']],posLm,'FRAGILE &lt;5 · THIN 5–10 · HEALTHY 10–20 · DEEP 20+')+
     gauge('24H VOLUME / MCAP',vm,vm.toFixed(1)+'%',hh.volMcap.zone,hh.volMcap.tone,[[10,'--coral'],[10,'--yel'],[45,'--lime'],[20,'--yel'],[15,'--coral']],posVm,'DEAD &lt;2 · QUIET 2–5 · ACTIVE 5–30 · HOT 30–60 · CHURN 60+')+
     gauge('24H VOLUME / LIQUIDITY',vl,vl.toFixed(2)+'×',hh.volLiq.zone,hh.volLiq.tone,[[5,'--yel'],[45,'--lime'],[25,'--yel'],[25,'--coral']],posVl,'STALE &lt;0.3 · HEALTHY 0.3–3 · HOT 3–6 · OVERHEATED 6×+');
+
+  // buy/sell pressure
+  const P=d.pressure;
+  if(P){const ws=P.windows;
+    const rows=ws.map(w=>{const tot=w.buyUsd+w.sellUsd||1, bp=w.buyUsd/tot*100;
+      return `<div class="prow"><span class="pl">${w.h}H</span><div class="pbar"><i style="width:${bp}%;background:var(--mint)"></i><i style="width:${100-bp}%;background:var(--coral)"></i></div><span class="pv"><b class="up">${fmtK(w.buyUsd)}</b> / <b class="dn">${fmtK(w.sellUsd)}</b></span><span class="pc">${w.buys} buys · ${w.sells} sells${w.complete?'':' (partial)'}</span></div>`;}).join('');
+    const chg=[['1H',P.change1h],...ws.map(w=>[w.h+'H',w.h===24&&P.change24h!=null?P.change24h:w.change])];
+    const cells=chg.map(([k,v])=>`<div><span>${k}</span><b class="${v==null?'':v>=0?'up':'dn'}">${v==null?'–':pct(v)}</b></div>`).join('');
+    const read=ws.map(w=>({h:w.h,net:w.buyUsd-w.sellUsd}));
+    const say=read.map(r=>`${r.h}h ${r.net>=0?'buyers':'sellers'} ahead ${fmtK(Math.abs(r.net))}`).join(' · ');
+    $('press').innerHTML=rows+`<div class="pchg">${cells}</div><div class="note">Net by dollars: ${say}. Main pool trades only. Updated ${pt(P.at)}.</div>`;
+  } else $('press').innerHTML='<div class="note">Loading trades…</div>';
 
   // top 3 wallets
   const tp=H&&H.top3;

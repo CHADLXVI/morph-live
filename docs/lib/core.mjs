@@ -90,6 +90,25 @@ export function health(m) {
   return { liqMcap: { v: lm, zone: zLm[0], tone: zLm[1] }, volMcap: { v: vm, zone: zVm[0], tone: zVm[1] }, volLiq: { v: vl, zone: zVl[0], tone: zVl[1] }, verdict };
 }
 
+// ---------- buy/sell pressure: 4h / 12h / 24h from the pool's trade feed ----------
+export async function pressure(m) {
+  const gt = `https://api.geckoterminal.com/api/v2/networks/robinhood/pools/${CFG.pool}`;
+  const tj = await getJson(`${gt}/trades`);
+  const trades = (tj.data || []).map((x) => x.attributes).map((a) => ({ t: Date.parse(a.block_timestamp), kind: a.kind, usd: Number(a.volume_in_usd) || 0 }));
+  const oj = await getJson(`${gt}/ohlcv/hour?aggregate=1&limit=30&currency=usd`);
+  const hrs = (oj.data?.attributes?.ohlcv_list || []).slice().sort((a, b) => a[0] - b[0]);
+  const now = Date.now(), oldest = trades.length ? Math.min(...trades.map((x) => x.t)) : now;
+  const capped = trades.length >= 300 && oldest > now - 24 * 3600e3;
+  const win = (h) => {
+    const since = now - h * 3600e3, w = trades.filter((x) => x.t >= since);
+    const b = w.filter((x) => x.kind === 'buy'), s = w.filter((x) => x.kind === 'sell');
+    const ref = hrs.filter((c) => c[0] * 1000 <= since).pop();
+    const chg = ref && m && m.price ? (m.price / ref[1] - 1) * 100 : null;
+    return { h, buys: b.length, sells: s.length, buyUsd: b.reduce((t, x) => t + x.usd, 0), sellUsd: s.reduce((t, x) => t + x.usd, 0), change: chg, complete: !(capped && oldest > since) };
+  };
+  return { at: new Date(now).toISOString(), windows: [win(4), win(12), win(24)], change1h: m?.change?.h1 ?? null, change24h: m?.change?.h24 ?? null };
+}
+
 // ---------- candles (4h, UTC aligned) ----------
 export async function candles() {
   const hours = [];
@@ -261,6 +280,7 @@ export async function collect() {
   const out = {
     generatedAt: new Date().toISOString(),
     market: m, health: health(m),
+    pressure: await safe('pressure', () => pressure(m)),
     candles: await safe('candles', candles),
     holders: await safe('holders', () => holdersAndFlows(m.price)),
     chain: await safe('team/treasury/staking', teamTreasuryStaking),
