@@ -92,6 +92,15 @@ h2 b{color:var(--txt)}
 .paper{margin-top:12px;border-left:3px solid var(--yel);padding:8px 12px;font-size:13px;line-height:1.5;color:#D6DCE2;background:rgba(244,211,94,.06)}
 .paper b{color:var(--yel)}
 .stack{display:flex;flex-direction:column;gap:12px}
+.stack>.box:last-child{flex:1}
+.two>*,.three>*,.row>*{min-width:0}
+.fill{display:flex;flex-direction:column;justify-content:space-between}
+.fill .dc{display:contents}
+.fill .g,.fill .prow,.fill .pchg,.fill .note{margin-top:14px}
+.hrow{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;margin-top:11px;font-size:13px;color:#B7C1CB}
+.hrow .tr{height:12px;background:rgba(255,255,255,.04)}
+.hrow .tr i{display:block;height:100%;background:var(--pink)}
+.hrow b{color:#fff;text-align:right;font-size:15px}
 .whale{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .whale:last-child{border-bottom:0}
 .whale .a{font-size:14px;color:#fff;font-weight:700}
@@ -122,7 +131,7 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
 .pchg span{display:block;font-size:10px;color:var(--mut);letter-spacing:2px;font-weight:700}
 .pchg b{font-size:20px;font-weight:800;color:#fff}
 @media (max-width:1100px){.links{grid-template-columns:1fr}.row{grid-template-columns:repeat(2,1fr)}.two,.three{grid-template-columns:1fr}}
-@media (max-width:560px){.chip{font-size:10px;padding:4px 7px;letter-spacing:1px}.row{grid-template-columns:1fr 1fr;gap:8px}.k{padding:12px}.k .big{font-size:26px}.k .s{font-size:11px}.ticker{grid-template-columns:1fr 1fr 1fr;gap:6px}.ticker div{padding:10px 8px}.ticker b{font-size:20px}.ticker span{font-size:9px;letter-spacing:1px}.clock .ago{font-size:20px}.wrap{padding:0 12px 24px}.legend{display:none}.box{padding:14px}.word{font-size:16px;letter-spacing:3px}.tag{margin:8px 0 0}.mini{grid-template-columns:1fr}}
+@media (max-width:560px){.whale .p{font-size:18px}.hrow{grid-template-columns:90px 1fr 36px}.chip{font-size:10px;padding:4px 7px;letter-spacing:1px}.row{grid-template-columns:1fr 1fr;gap:8px}.k{padding:12px}.k .big{font-size:26px}.k .s{font-size:11px}.ticker{grid-template-columns:1fr 1fr 1fr;gap:6px}.ticker div{padding:10px 8px}.ticker b{font-size:20px}.ticker span{font-size:9px;letter-spacing:1px}.clock .ago{font-size:20px}.wrap{padding:0 12px 24px}.legend{display:none}.box{padding:14px}.word{font-size:16px;letter-spacing:3px}.tag{margin:8px 0 0}.mini{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -144,8 +153,9 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
   <div class="stack">
    <div class="box" style="--c:var(--lime)"><div class="lab">▼ Top 3 wallets · % of supply · last move</div><div id="whales"></div></div>
    <div class="box" style="--c:var(--cy)"><div class="lab">▼ CertiK Skynet · security score</div><div id="certik"></div></div>
+   <div class="box" style="--c:var(--pink)"><div class="lab">▼ HEY Research · builder scorecard</div><div id="heycard"></div></div>
   </div>
-  <div class="box" style="--c:var(--cy)"><div class="hhead"><div class="lab">▼ Market health</div><div class="badge" id="verdict"></div></div><div id="gauges"></div><div class="lab" style="margin-top:26px">▼ Buy / sell pressure · by dollar size</div><div id="press"></div></div>
+  <div class="box fill" style="--c:var(--cy)"><div class="hhead"><div class="lab">▼ Market health</div><div class="badge" id="verdict"></div></div><div id="gauges" class="dc"></div><div class="lab" style="margin-top:22px">▼ Buy / sell pressure · by dollar size</div><div id="press" class="dc"></div></div>
  </div>
  <details class="box" style="--c:var(--lime);margin-top:12px"><summary><span class="lab">▼ What shipped · <span id="shipcount"></span></span><span class="tg">SHOW</span></summary><div class="log" id="log"></div></details>
  <div class="three">
@@ -293,6 +303,13 @@ function render(d,hist){
     const say=read.map(r=>`${r.h}h ${r.net>=0?'buyers':'sellers'} ahead ${fmtK(Math.abs(r.net))}`).join(' · ');
     $('press').innerHTML=rows+`<div class="pchg">${cells}</div><div class="note">Net by dollars: ${say}. Main pool trades only. Updated ${pt(P.at)}.</div>`;
   } else $('press').innerHTML='<div class="note">Loading trades…</div>';
+
+  // HEY scorecard
+  if(hey&&hey.scores){const sc=hey.scores, mv=hey.rank7d?hey.rank7d-hey.rank:0;
+    $('heycard').innerHTML=`<div class="grade"><b style="color:var(--pink)">${Math.round(sc.overall)}</b><span>overall · <b style="color:#fff;font-size:15px">#${hey.rank}</b> of ${hey.ranked}${mv?` · <span class="${mv>0?'up':'dn'}">${mv>0?'▲':'▼'}${Math.abs(mv)} this week</span>`:''}</span></div>`+
+    [['Development',sc.development],['On-chain',sc.onchain],['Research',sc.research]].map(([k,v])=>`<div class="hrow"><span>${k}</span><div class="tr"><i style="width:${Math.min(100,v)}%"></i></div><b>${Math.round(v)}</b></div>`).join('')+
+    `<div class="note" style="color:var(--dim)">HEY weights it 65% development · 20% on-chain · 15% research.${hey.lastShippedAt?' Last shipped '+new Date(hey.lastShippedAt.slice(0,10)+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).toUpperCase()+'.':''} <a href="https://heyresearch.xyz/project/alphamorph" target="_blank" rel="noopener">View on HEY ↗</a></div>`;}
+  else $('heycard').innerHTML='<div class="note">HEY data unavailable at last update.</div>';
 
   // top 3 wallets
   const tp=H&&H.top3;
