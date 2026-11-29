@@ -1,0 +1,28 @@
+{
+  "note": "Hand-set chart levels. Edit and push to change them. Values are market cap in $K.",
+  "levels": [
+    {
+      "v": 352,
+      "label": "RANGE HIGH $352K",
+      "color": "#FF5A4E",
+      "pos": "above"
+    },
+    {
+      "v": 333,
+      "label": "FAILED BREAKOUT $333K",
+      "color": "#FFAE72",
+      "pos": "below",
+      "dash": true
+    },
+    {
+      "v": 266,
+      "label": "RANGE LOW $266K",
+      "color": "#B6FF4D",
+      "pos": "above"
+    }
+  ],
+  "text": [
+    "<b>Range being watched:</b> $266K – $352K.",
+    "<b>Failed breakout:</b> Nov 28 the 4h candle wicked to $352K but closed at $333K, and the next candle fell to $298K. A 4h close above $333K–352K would change the picture."
+  ]
+}
