@@ -28,7 +28,7 @@ h2 b{color:var(--txt)}
 .box:before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:2px;background:var(--c,var(--line2))}
 .lab{font-size:12px;letter-spacing:2.4px;color:var(--mut);font-weight:700;text-transform:uppercase}
 .lab em{font-style:normal;font-weight:800;margin-right:8px;color:var(--c)}
-.row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .k .big{font-size:30px;font-weight:800;margin-top:6px;color:#fff}
 .k .big small{font-size:15px;color:var(--mut);font-weight:500}
 .k .s{font-size:12px;color:var(--mut);margin-top:4px;line-height:1.5}
@@ -175,6 +175,9 @@ function render(d,hist){
   t.push(['--pink','03','HEY builder rank',hey&&hey.rank?`#${hey.rank}<small> /${hey.ranked}</small>`:'–',hey&&hey.rank7d?`${hey.rank7d>hey.rank?'▲'+(hey.rank7d-hey.rank):hey.rank7d<hey.rank?'▼'+(hey.rank-hey.rank7d):'='} vs 7 days ago · score ${Math.round(hey.scores?.overall||0)}`:'']);
   t.push(['--uv','04','Creator fees claimed',C?C.fees.claimedEth.toFixed(1)+'<small> ETH</small>':'–',C?`${C.fees.claims} claims · last ${day(C.fees.lastClaim)}`:'']);
   t.push(['--org','05','Staking',C?fmtM(C.staking.staked)+'<small> iMORPH</small>':'–',C?`${C.staking.stakers} stakers · last fee payout ${day(C.staking.lastPayout)}`:'']);
+  if(H){const B=d.config.baseline, sold=Math.max(0,B.launcherMorph-H.balances.launcher)+Math.max(0,B.fundedMorph-H.balances.funded);
+    t.push(['--mint','06','Team MORPH sold',sold<1?'0':`<span class="dn">${fmtM(sold)}</span>`,sold<1?`team wallets still hold all ${fmtM(B.fundedMorph+B.launcherMorph)} MORPH`:'team wallet balance dropped: check on-chain']);}
+  else t.push(['--mint','06','Team MORPH sold','–','unavailable at last update']);
   $('tiles').innerHTML=t.map(([c,n,l,b,s])=>`<div class="box k" style="--c:var(${c})"><div class="lab"><em>${n}</em>${l}</div><div class="big">${b}</div><div class="s">${s}</div></div>`).join('');
 
   // changelog
