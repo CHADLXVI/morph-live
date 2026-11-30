@@ -154,6 +154,10 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
 .hrow .tr i{display:block;height:100%;background:#4ade80;border-radius:4px}
 .hrow b{color:#eef1f4;text-align:right;font-family:'Geist Mono',monospace;font-size:14px;font-weight:500}
 .hrow b em{font-style:normal;color:#939ca8;font-size:11px}
+.lv{margin-top:12px;padding:8px 10px;font-size:12.5px;line-height:1.45}
+.lv.hey{background:#14181d;border:1px solid #272d35;border-radius:6px;color:#aab2bd}
+.lv.ck{background:#171a21;border:1px solid #23262f;border-radius:3px;color:#a2a3a6}
+.lv b{color:#fff;font-weight:600}.lv .gain{color:#4ade80;font-weight:600}.lv .loss{color:#ff6b5e;font-weight:600}.lv .same{color:#939ca8}
 .heynote{font-size:12px;color:#939ca8;margin-top:12px;line-height:1.5}
 .heynote a{color:#eef1f4}
 /* CertiK Skynet theme */
@@ -276,6 +280,17 @@ const pt=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/Los_Angeles',m
 const day=t=>new Date(t).toLocaleDateString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric'}).toUpperCase();
 const ptDate=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
 let LV=null,CK=null;
+// "Since your last visit": kept only in this visitor's own browser (localStorage), never sent anywhere.
+// A visit counts as new after 30 minutes away, so a quick reload doesn't wipe the comparison.
+const VKEY='mw_seen_v1', PKEY='mw_prev_v1';
+let PREV=null;
+try{const seen=JSON.parse(localStorage.getItem(VKEY)||'null');
+  if(seen&&Date.now()-Date.parse(seen.at)>30*60e3){PREV=seen;localStorage.setItem(PKEY,JSON.stringify(seen));}
+  else PREV=JSON.parse(localStorage.getItem(PKEY)||'null');}catch(e){}
+function remember(patch){try{const cur=JSON.parse(localStorage.getItem(VKEY)||'{}');localStorage.setItem(VKEY,JSON.stringify({...cur,...patch,at:new Date().toISOString()}));}catch(e){}}
+const vdate=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+function lastVisit(kind,html){const key=kind==='ck'?'certik':kind;return PREV&&PREV[key]?`<div class="lv ${kind}">Your last visit · ${vdate(PREV.at)}: ${html}</div>`:`<div class="lv ${kind}">First visit on this device. Changes since today will show here next time.</div>`;}
+const delta=(now,was,lowerIsBetter,fmt=v=>v)=>{const d=lowerIsBetter?was-now:now-was; if(Math.abs(d)<1e-9) return '<span class="same">no change</span>'; return `<span class="${d>0?'gain':'loss'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d))}</span>`;};
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(t))/6e4));return m<60?m+'M':Math.floor(m/60)+'H '+(m%60)+'M';};
 function clock(d){const t=d.liveAt||d.generatedAt, old=Date.now()-Date.parse(t)>9*3600e3;
   $('clock').innerHTML=`<span class="ago ${old?'old':''}">UPDATED ${ago(t)} AGO</span><span>${pt(t).toUpperCase()} · next auto-update ≈ ${pt(Date.parse(d.generatedAt)+8*3600e3).toUpperCase()}</span>`;}
@@ -363,7 +378,7 @@ function render(d,hist){
   // HEY scorecard (HEY's own palette)
   if(hey&&hey.scores){const sc=hey.scores, mv=hey.rank7d?hey.rank7d-hey.rank:0, topPct=Math.max(1,Math.ceil(hey.rank/hey.ranked*100));
     const shipped=hey.lastShippedAt?new Date(hey.lastShippedAt.slice(0,10)+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}):'';
-    $('heycard').innerHTML=`<div class="heytop"><div><small>Rank</small><b class="lime">#${hey.rank}<em> of ${hey.ranked}</em></b><span>Top ${topPct}% of builders${mv?` · <span style="color:${mv>0?'#4ade80':'#ff8a80'}">${mv>0?'▲':'▼'} ${Math.abs(mv)} places this week</span>`:''}</span></div><div><small>Builder score</small><b>${Math.round(sc.overall)}<em> /100</em></b><span>HEY's grade that sets the rank</span></div></div>`+
+    $('heycard').innerHTML=`<div class="heytop"><div><small>Rank</small><b class="lime">#${hey.rank}<em> of ${hey.ranked}</em></b><span>Top ${topPct}% of builders${mv?` · <span style="color:${mv>0?'#4ade80':'#ff8a80'}">${mv>0?'▲':'▼'} ${Math.abs(mv)} places this week</span>`:''}</span></div><div><small>Builder score</small><b>${Math.round(sc.overall)}<em> /100</em></b><span>HEY's grade that sets the rank</span></div></div>`+(()=>{const P=PREV&&PREV.hey; const r=P?lastVisit('hey',`<b>#${P.rank}</b> · score <b>${Math.round(P.score)}</b> → now ${delta(hey.rank,P.rank,true,v=>v+(v===1?' place':' places'))}, score ${delta(Math.round(sc.overall),Math.round(P.score),false)}`):lastVisit('hey',''); remember({hey:{rank:hey.rank,score:sc.overall}}); return r;})()+
     [['Development',sc.development],['On-chain',sc.onchain],['Research',sc.research]].map(([k,v])=>`<div class="hrow"><span>${k}</span><div class="tr"><i style="width:${Math.min(100,v)}%"></i></div><b>${Math.round(v)}<em>/100</em></b></div>`).join('')+
     `<div class="heynote">Score = 65% development + 20% on-chain + 15% research.${shipped?' Last shipped '+shipped+'.':''} <a href="https://heyresearch.xyz/project/alphamorph" target="_blank" rel="noopener">View on HEY ↗</a></div>`;}
   else $('heycard').innerHTML='<div class="heynote">HEY data unavailable at last update.</div>';
@@ -373,7 +388,7 @@ function render(d,hist){
   $('whales').innerHTML=tp&&tp.length?tp.map(w=>`<div class="whale"><div class="a">${w.addr}${w.team?' <span class="cat" style="color:var(--yel)">TEAM-FUNDED</span>':''}</div><div class="p">${w.pct.toFixed(2)}%</div><div class="m">${fmtM(w.morph)} MORPH · last move: ${w.last?`<b class="${/bought|received/.test(w.last.kind)?'up':'dn'}">${w.last.kind} ${fmtM(w.last.amount)}</b> ${day(w.last.ts)}`:'n/a'}</div></div>`).join('')+'<div class="note" style="color:var(--dim)">Largest personal wallets (contracts and pools excluded). "FOMO" app tags aren\'t on-chain, so this ranks by size only.</div>':'<div class="note">Refreshes with the next holder update.</div>';
   // certik (CertiK Skynet palette)
   if(CK&&d.certik&&d.certik.score){CK={...CK,score:d.certik.score,grade:d.certik.grade,partial:d.certik.partial,checkedAt:d.certik.at.slice(0,10)};}
-  $('certik').innerHTML=CK?`<div class="ckscore"><span class="num">${CK.score}</span><span class="grade">${CK.grade}</span><span class="lbl">Skynet Score${CK.partial?'<br>partial rating':''}</span></div><div class="ckrows"><div><span class="x">✕</span><span>${CK.audit}.</span></div><div><span class="x">✕</span><span>${CK.kyc}.</span></div><div><span class="${CK.verifiedContract?'v':'x'}">${CK.verifiedContract?'✓':'✕'}</span><span>${CK.verifiedContract?'Verified contract.':'No verified contract.'} ${CK.monitoring}.</span></div></div><div class="cknote">Automated score, not an audit. Listed ${CK.listed} · checked ${CK.checkedAt}. <a href="${CK.url}" target="_blank" rel="noopener">View on CertiK ↗</a></div>`:'';
+  $('certik').innerHTML=CK?`<div class="ckscore"><span class="num">${CK.score}</span><span class="grade">${CK.grade}</span><span class="lbl">Skynet Score${CK.partial?'<br>partial rating':''}</span></div>${(()=>{const P=PREV&&PREV.certik; const r=P?lastVisit('ck',`<b>${P.score}</b> ${P.grade} → now ${delta(CK.score,P.score,false,v=>v.toFixed(2))}${P.grade!==CK.grade?` · grade ${P.grade} → ${CK.grade}`:''}`):lastVisit('ck',''); remember({certik:{score:CK.score,grade:CK.grade}}); return r;})()}<div class="ckrows"><div><span class="x">✕</span><span>${CK.audit}.</span></div><div><span class="x">✕</span><span>${CK.kyc}.</span></div><div><span class="${CK.verifiedContract?'v':'x'}">${CK.verifiedContract?'✓':'✕'}</span><span>${CK.verifiedContract?'Verified contract.':'No verified contract.'} ${CK.monitoring}.</span></div></div><div class="cknote">Automated score, not an audit. Listed ${CK.listed} · checked ${CK.checkedAt}. <a href="${CK.url}" target="_blank" rel="noopener">View on CertiK ↗</a></div>`:'';
 
   // holder growth: one point per PT day (first reading of the day), plus now
   const pts=[...hist.filter(r=>r.real!=null)];
