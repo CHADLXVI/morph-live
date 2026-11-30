@@ -44,6 +44,11 @@ h2 b{color:var(--txt)}
 .k .big small{font-size:15px;color:var(--mut);font-weight:500}
 .k .s{font-size:12px;color:var(--mut);margin-top:4px;line-height:1.5}
 .two{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:12px}
+.two.eq{grid-template-columns:1fr 1fr}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 6px}
+.big3 div{background:rgba(7,9,13,.55);border:1px solid rgba(63,217,168,.16);padding:10px 12px}
+.big3 b{display:block;font-size:28px;font-weight:800;color:#fff;line-height:1.15}.big3 b.y{color:var(--lime)}.big3 span{font-size:11px;color:var(--mut);letter-spacing:1px}
+.wn{color:var(--yel);font-weight:800;margin-right:6px}
 .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
 .log{display:flex;flex-direction:column;gap:11px;margin-top:12px}
 .it{display:grid;grid-template-columns:70px 1fr;gap:10px;font-size:14px;line-height:1.45;color:#B7C1CB}
@@ -104,6 +109,10 @@ h2 b{color:var(--txt)}
 .paper b{color:var(--yel)}
 .stack{display:flex;flex-direction:column;gap:12px}
 .stack>.box:last-child{flex:1}
+.stack>.box:last-child:has(.stats){display:flex;flex-direction:column}
+.stack>.box:last-child .stats{flex:1;align-content:space-evenly}
+.box.ck{display:flex;flex-direction:column}
+#certik{flex:1;display:flex;flex-direction:column;justify-content:space-between}
 .two.wide{grid-template-columns:1.9fr 1fr}
 .two>*,.three>*,.row>*,.links>*{min-width:0}
 .fill{display:flex;flex-direction:column;justify-content:space-between}
@@ -189,7 +198,7 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
 .pchg div.up{background:rgba(63,217,168,.10);border-color:rgba(63,217,168,.45)}
 .pchg div.dn{background:rgba(255,90,78,.10);border-color:rgba(255,90,78,.45)}
 .zchip{font-size:10px;letter-spacing:2px;padding:2px 6px;margin-left:8px;border:1px solid currentColor;vertical-align:2px}
-@media (max-width:1100px){.links{grid-template-columns:1fr}.row{grid-template-columns:repeat(2,1fr)}.two,.three,.two.wide{grid-template-columns:1fr}}
+@media (max-width:1100px){.links{grid-template-columns:1fr}.row{grid-template-columns:repeat(2,1fr)}.two,.three,.two.wide,.two.eq{grid-template-columns:1fr}}
 @media (max-width:560px){.crow{grid-template-columns:92px minmax(0,1fr) 58px;font-size:11px}.prow{grid-template-columns:36px minmax(0,1fr)}.ticker b{font-size:18px!important}.pchg b{font-size:16px}.whale .p{font-size:18px}.hrow{grid-template-columns:90px 1fr 52px}.heytop b{font-size:26px}.chip{font-size:10px;padding:4px 7px;letter-spacing:1px}.row{grid-template-columns:1fr 1fr;gap:8px}.k{padding:12px}.k .big{font-size:26px}.k .s{font-size:11px}.ticker{grid-template-columns:1fr 1fr 1fr;gap:6px}.ticker div{padding:10px 8px}.ticker b{font-size:20px}.ticker span{font-size:9px;letter-spacing:1px}.clock .ago{font-size:20px}.wrap{padding:0 12px 24px}.legend{display:none}.box{padding:14px}.word{font-size:16px;letter-spacing:3px}.tag{margin:8px 0 0}.mini{grid-template-columns:1fr}}
 </style>
 </head>
@@ -206,21 +215,10 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
  <div id="err" class="err"></div>
  <div id="live" class="err" style="color:var(--mint)"></div>
 
- <h2>▼ <b>PROJECT HEALTH</b> · ALPHA CHECK</h2>
- <div class="row" id="tiles"></div>
- <div class="two">
-  <div class="stack">
-   <div class="box" style="--c:var(--lime)"><div class="lab">▼ Top 3 wallets · % of supply · last move</div><div id="whales"></div></div>
-   <div class="box ck"><div class="ckhead"><span class="ckmark">CERTIK</span><span>Skynet security score</span></div><div id="certik"></div></div>
-   <div class="box hey"><div class="heyhead"><span class="heymark">HEY</span><span>Research · Builder Radar</span></div><div id="heycard"></div></div>
-  </div>
-  <div class="box fill" style="--c:var(--cy)"><div class="hhead"><div class="lab">▼ Market health</div><div class="badge" id="verdict"></div></div><div id="gauges" class="dc"></div><div class="lab" style="margin-top:22px">▼ Buy / sell pressure · by dollar size</div><div id="press" class="dc"></div></div>
- </div>
- <details class="box" style="--c:var(--lime);margin-top:12px"><summary><span class="lab">▼ What shipped · <span id="shipcount"></span></span><span class="tg">SHOW</span></summary><div class="log" id="log"></div></details>
- <div class="three">
-  <div class="box" style="--c:var(--org)"><div class="lab">▼ Holder growth · real holders per day</div><div class="bars" id="bars"></div><div class="note" id="barnote"></div></div>
-  <div class="box" style="--c:var(--pink)"><div class="lab">▼ Holders</div><div class="stats" id="stats"></div></div>
-  <div class="box" style="--c:var(--yel)"><div class="lab">▼ Team &amp; treasury check</div><div class="chk" id="team"></div></div>
+ <h2>▼ <b>TEAM &amp; TREASURY</b> · IS ANYONE DUMPING?</h2>
+ <div class="two eq">
+  <div class="box" style="--c:var(--yel)"><div class="lab">▼ Team &amp; treasury check</div><div class="big3" id="teambig"></div><div class="chk" id="team"></div></div>
+  <div class="box" style="--c:var(--lime)"><div class="lab">▼ Top 3 wallets · % of supply · last move</div><div id="whales"></div></div>
  </div>
 
  <h2>▼ <b>PRICE STORY</b> · ALPHA CHART</h2>
@@ -238,6 +236,25 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
    <div class="lab" style="margin-top:18px">▼ Chart levels</div>
    <div class="chk" id="levels"></div>
   </div>
+ </div>
+
+
+ <h2>▼ <b>HOLDERS &amp; MARKET</b></h2>
+ <div class="two">
+  <div class="stack">
+   <div class="box" style="--c:var(--org)"><div class="lab">▼ Holder growth · real holders per day</div><div class="bars" id="bars"></div><div class="note" id="barnote"></div></div>
+   <div class="box" style="--c:var(--pink)"><div class="lab">▼ Holders</div><div class="stats" id="stats"></div></div>
+  </div>
+  <div class="box fill" style="--c:var(--cy)"><div class="hhead"><div class="lab">▼ Market health</div><div class="badge" id="verdict"></div></div><div id="gauges" class="dc"></div><div class="lab" style="margin-top:22px">▼ Buy / sell pressure · by dollar size</div><div id="press" class="dc"></div></div>
+ </div>
+
+ <details class="box" style="--c:var(--lime);margin-top:24px"><summary><span class="lab">▼ What shipped · <span id="shipcount"></span></span><span class="tg">SHOW</span></summary><div class="log" id="log"></div></details>
+
+ <h2>▼ <b>PROJECT HEALTH</b> · ALPHA CHECK</h2>
+ <div class="row" id="tiles"></div>
+ <div class="two eq">
+  <div class="box hey"><div class="heyhead"><span class="heymark">HEY</span><span>Research · Builder Radar</span></div><div id="heycard"></div></div>
+  <div class="box ck"><div class="ckhead"><span class="ckmark">CERTIK</span><span>Skynet security score</span></div><div id="certik"></div></div>
  </div>
 
  <h2>▼ <b>LINKS</b> · CHECK IT YOURSELF</h2>
@@ -279,7 +296,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const pt=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT';
 const day=t=>new Date(t).toLocaleDateString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric'}).toUpperCase();
 const ptDate=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
-let LV=null,CK=null;
+let LV=null,CK=null,NAMES={};
 // "Since your last visit": kept only in this visitor's own browser (localStorage), never sent anywhere.
 // A visit counts as new after 30 minutes away, so a quick reload doesn't wipe the comparison.
 const VKEY='mw_seen_v1', PKEY='mw_prev_v1';
@@ -298,8 +315,8 @@ const tone={green:'var(--lime)',amber:'var(--yel)',red:'var(--coral)'};
 
 async function load(){
   const bust='?v='+Date.now();
-  const [d,h,lv,ck]=await Promise.all([fetch('data/latest.json'+bust).then(r=>r.json()),fetch('data/history.json'+bust).then(r=>r.json()).catch(()=>[]),fetch('data/levels.json'+bust).then(r=>r.json()).catch(()=>null),fetch('data/certik.json'+bust).then(r=>r.json()).catch(()=>null)]);
-  LV=lv; CK=ck; render(d,h); setInterval(()=>clock(d),60e3);
+  const [d,h,lv,ck,nm]=await Promise.all([fetch('data/latest.json'+bust).then(r=>r.json()),fetch('data/history.json'+bust).then(r=>r.json()).catch(()=>[]),fetch('data/levels.json'+bust).then(r=>r.json()).catch(()=>null),fetch('data/certik.json'+bust).then(r=>r.json()).catch(()=>null),fetch('data/names.json'+bust).then(r=>r.json()).catch(()=>({}))]);
+  LV=lv; CK=ck; NAMES=(nm&&nm.names)||{}; render(d,h); setInterval(()=>clock(d),60e3);
   // Market numbers are cheap to fetch, so always pull them live for the ticker.
   liveMarket().then(async m=>{d.market=m;d.health=liveHealth(m);d.marketLiveAt=new Date().toISOString();render(d,h);
     try{d.pressure=await livePressure(m);render(d,h);}catch(e){}}).catch(()=>{});
@@ -385,7 +402,7 @@ function render(d,hist){
 
   // top 3 wallets
   const tp=H&&H.top3;
-  $('whales').innerHTML=tp&&tp.length?tp.map(w=>`<div class="whale"><div class="a">${w.addr}${w.team?' <span class="cat" style="color:var(--yel)">TEAM-FUNDED</span>':''}</div><div class="p">${w.pct.toFixed(2)}%</div><div class="m">${fmtM(w.morph)} MORPH · last move: ${w.last?`<b class="${/bought|received/.test(w.last.kind)?'up':'dn'}">${w.last.kind} ${fmtM(w.last.amount)}</b> ${day(w.last.ts)}`:'n/a'}</div></div>`).join('')+'<div class="note" style="color:var(--dim)">Largest personal wallets (contracts and pools excluded). "FOMO" app tags aren\'t on-chain, so this ranks by size only.</div>':'<div class="note">Refreshes with the next holder update.</div>';
+  $('whales').innerHTML=tp&&tp.length?tp.map(w=>`<div class="whale"><div class="a">${NAMES[w.addr.toLowerCase()]?`<span class="wn">${NAMES[w.addr.toLowerCase()]}</span>`:''}${w.addr}${w.team?' <span class="cat" style="color:var(--yel)">TEAM-FUNDED</span>':''}</div><div class="p">${w.pct.toFixed(2)}%</div><div class="m">${fmtM(w.morph)} MORPH · last move: ${w.last?`<b class="${/bought|received/.test(w.last.kind)?'up':'dn'}">${w.last.kind} ${fmtM(w.last.amount)}</b> ${day(w.last.ts)}`:'n/a'}</div></div>`).join('')+'<div class="note" style="color:var(--dim)">Largest personal wallets, contracts excluded. Yellow names are FOMO usernames, matched by balance and trade count.</div>':'<div class="note">Loading the top wallets from the block explorer…</div>';
   // certik (CertiK Skynet palette)
   if(CK&&d.certik&&d.certik.score){CK={...CK,score:d.certik.score,grade:d.certik.grade,partial:d.certik.partial,checkedAt:d.certik.at.slice(0,10)};}
   $('certik').innerHTML=CK?`<div class="ckscore"><span class="num">${CK.score}</span><span class="grade">${CK.grade}</span><span class="lbl">Skynet Score${CK.partial?'<br>partial rating':''}</span></div>${(()=>{const P=PREV&&PREV.certik; const r=P?lastVisit('ck',`<b>${P.score}</b> ${P.grade} → now ${delta(CK.score,P.score,false,v=>v.toFixed(2))}${P.grade!==CK.grade?` · grade ${P.grade} → ${CK.grade}`:''}`):lastVisit('ck',''); remember({certik:{score:CK.score,grade:CK.grade}}); return r;})()}<div class="ckrows"><div><span class="x">✕</span><span>${CK.audit}.</span></div><div><span class="x">✕</span><span>${CK.kyc}.</span></div><div><span class="${CK.verifiedContract?'v':'x'}">${CK.verifiedContract?'✓':'✕'}</span><span>${CK.verifiedContract?'Verified contract.':'No verified contract.'} ${CK.monitoring}.</span></div></div><div class="cknote">Automated score, not an audit. Listed ${CK.listed} · checked ${CK.checkedAt}. <a href="${CK.url}" target="_blank" rel="noopener">View on CertiK ↗</a></div>`:'';
@@ -420,6 +437,8 @@ function render(d,hist){
     rows.push([true,`<b>${C.fees.claimedEth.toFixed(2)} ETH</b> in creator fees claimed since launch. Last claim ${pt(C.fees.lastClaim)}.`]);
     const stale=(Date.now()-Date.parse(C.staking.lastPayout))/864e5;
     rows.push([stale<7,`<b>Staking fee share:</b> ${fmtM(C.staking.payoutTotal)} MORPH paid in ${C.staking.payouts} payouts. Last payout ${day(C.staking.lastPayout)}${stale>=3?` (${Math.floor(stale)} days ago)`:''}.`]);}
+  {const sold=H?Math.max(0,(B.launcherMorph+B.fundedMorph)-(H.balances.launcher+H.balances.funded)):null;
+   $('teambig').innerHTML=(C?`<div><b>${fmtK(C.treasury.total)}</b><span>STABLES IN TREASURY</span></div><div><b>${day(C.fees.lastClaim)}</b><span>LAST FEE CLAIM</span></div>`:'')+(H?`<div><b class="${sold<1?'y':''}" style="${sold<1?'':'color:var(--coral)'}">${sold<1?'0':fmtM(sold)}</b><span>TEAM MORPH SOLD</span></div>`:'');}
   $('team').innerHTML=rows.map(([ok,t])=>`<div><span class="${ok?'y':'n'}">${ok?'✓':'!'}</span><span>${t}</span></div>`).join('')||'<div>Unavailable at last update.</div>';
 
   // cohorts
