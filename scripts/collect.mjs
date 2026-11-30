@@ -12,7 +12,7 @@ import { collect } from '../docs/lib/core.mjs';
   const lp = path.join(dir, 'latest.json');
   const prev = fs.existsSync(lp) ? JSON.parse(fs.readFileSync(lp, 'utf8')) : null;
   data.asOf = {};
-  for (const k of ['candles', 'holders', 'chain', 'hey', 'changelog']) {
+  for (const k of ['candles', 'holders', 'chain', 'hey', 'changelog', 'certik']) {
     if (data[k] == null && prev && prev[k] != null) { data[k] = prev[k]; data.asOf[k] = (prev.asOf && prev.asOf[k]) || prev.generatedAt; }
     else data.asOf[k] = data[k] == null ? null : data.generatedAt;
   }

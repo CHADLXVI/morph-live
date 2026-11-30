@@ -273,6 +273,15 @@ export async function changelog() {
   } catch (e) { return null; }
 }
 
+// ---------- CertiK Skynet score (read from the public project page; server-side only) ----------
+export async function certik() {
+  const html = await getText('https://skynet.certik.com/projects/alphamorph');
+  const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const m = text.match(/CertiK Skynet Score\s+(Partial Rating\s+)?(\d{1,3}\.\d{1,2})\s+([A-C]{1,3})\b/);
+  if (!m) throw new Error('score not found on page');
+  return { score: Number(m[2]), grade: m[3], partial: !!m[1], at: new Date().toISOString() };
+}
+
 export async function collect() {
   const errors = [];
   const safe = async (name, fn) => { try { return await fn(); } catch (e) { errors.push(`${name}: ${e.message}`); return null; } };
@@ -286,6 +295,7 @@ export async function collect() {
     chain: await safe('team/treasury/staking', teamTreasuryStaking),
     hey: await safe('hey', hey),
     changelog: await safe('changelog', changelog),
+    certik: await safe('certik', certik),
     config: { realLine: CFG.realLine, baseline: CFG.baseline, launchTs: CFG.launchTs },
     errors,
   };
