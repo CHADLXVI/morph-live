@@ -266,7 +266,7 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
 </div>
 
 <script type="module">
-import { market as liveMarket, health as liveHealth, pressure as livePressure, holdersAndFlows, teamTreasuryStaking } from './lib/core.mjs';
+import { market as liveMarket, health as liveHealth, pressure as livePressure, hey as liveHey, holdersAndFlows, teamTreasuryStaking } from './lib/core.mjs';
 const $=id=>document.getElementById(id);
 const fmtK=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+Math.round(v);
 const fmtM=v=>(Math.abs(v)>=1e6?(v/1e6).toFixed(Math.abs(v)>=1e7?1:2)+'M':Math.abs(v)>=1e3?(v/1e3).toFixed(0)+'K':Math.round(v)+'');
@@ -288,6 +288,8 @@ async function load(){
   // Market numbers are cheap to fetch, so always pull them live for the ticker.
   liveMarket().then(async m=>{d.market=m;d.health=liveHealth(m);d.marketLiveAt=new Date().toISOString();render(d,h);
     try{d.pressure=await livePressure(m);render(d,h);}catch(e){}}).catch(()=>{});
+  // HEY's API allows browser requests, so the rank is pulled live on every visit.
+  liveHey().then(x=>{if(x&&x.rank){d.hey=x;render(d,h);}}).catch(()=>{});
   // If the server snapshot of on-chain data is missing or older than 9 hours,
   // refresh it right here in the visitor's browser from Blockscout's public API.
   const age=k=>d.asOf&&d.asOf[k]?Date.now()-Date.parse(d.asOf[k]):Infinity;
