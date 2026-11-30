@@ -99,12 +99,15 @@ h2 b{color:var(--txt)}
 .clock{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:14px}
 .clock .ago{font-size:26px;font-weight:800;color:var(--cy);letter-spacing:1px}
 .clock .ago.old{color:var(--yel)}
+.clock .ago.live{color:var(--lime)}
+.dnote{font-size:11px;color:var(--dim);margin-top:10px;line-height:1.5}
+.paper{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .clock span{font-size:12px;color:var(--mut);letter-spacing:1px}
 .ticker{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
 .ticker div{background:rgba(13,18,24,.82);border:1px solid rgba(63,217,168,.16);padding:12px 16px}
 .ticker b{display:block;font-size:34px;font-weight:800;color:#fff;line-height:1.1}
 .ticker span{font-size:11px;color:var(--mut);letter-spacing:2px;font-weight:700}
-.tsub{font-size:11px;color:var(--dim);letter-spacing:1px;margin-top:6px}
+.tsub{display:none;font-size:11px;color:var(--dim);letter-spacing:1px;margin-top:6px}
 .paper{margin-top:12px;border-left:3px solid var(--yel);padding:8px 12px;font-size:13px;line-height:1.5;color:#D6DCE2;background:rgba(244,211,94,.06)}
 .paper b{color:var(--yel)}
 .stack{display:flex;flex-direction:column;gap:12px}
@@ -199,7 +202,7 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
 .pchg div.dn{background:rgba(255,90,78,.10);border-color:rgba(255,90,78,.45)}
 .zchip{font-size:10px;letter-spacing:2px;padding:2px 6px;margin-left:8px;border:1px solid currentColor;vertical-align:2px}
 @media (max-width:1100px){.links{grid-template-columns:1fr}.row{grid-template-columns:repeat(2,1fr)}.two,.three,.two.wide,.two.eq{grid-template-columns:1fr}}
-@media (max-width:560px){.crow{grid-template-columns:92px minmax(0,1fr) 58px;font-size:11px}.prow{grid-template-columns:36px minmax(0,1fr)}.ticker b{font-size:18px!important}.pchg b{font-size:16px}.whale .p{font-size:18px}.hrow{grid-template-columns:90px 1fr 52px}.heytop b{font-size:26px}.chip{font-size:10px;padding:4px 7px;letter-spacing:1px}.row{grid-template-columns:1fr 1fr;gap:8px}.k{padding:12px}.k .big{font-size:26px}.k .s{font-size:11px}.ticker{grid-template-columns:1fr 1fr 1fr;gap:6px}.ticker div{padding:10px 8px}.ticker b{font-size:20px}.ticker span{font-size:9px;letter-spacing:1px}.clock .ago{font-size:20px}.wrap{padding:0 12px 24px}.legend{display:none}.box{padding:14px}.word{font-size:16px;letter-spacing:3px}.tag{margin:8px 0 0}.mini{grid-template-columns:1fr}}
+@media (max-width:560px){.tag{display:none}.chips .chip:last-child{display:none}.bar{padding:12px 0}.clock .ago{font-size:22px}.clock span{font-size:11px}.ticker b{font-size:24px!important}.ticker span{font-size:9.5px!important;letter-spacing:1px!important}.paper{font-size:12px}.crow{grid-template-columns:92px minmax(0,1fr) 58px;font-size:11px}.prow{grid-template-columns:36px minmax(0,1fr)}.pchg b{font-size:16px}.whale .p{font-size:18px}.hrow{grid-template-columns:90px 1fr 52px}.heytop b{font-size:26px}.chip{font-size:10px;padding:4px 7px;letter-spacing:1px}.row{grid-template-columns:1fr 1fr;gap:8px}.k{padding:12px}.k .big{font-size:26px}.k .s{font-size:11px}.ticker{grid-template-columns:1fr 1fr 1fr;gap:6px}.ticker div{padding:10px 8px}.ticker span{font-size:9px;letter-spacing:1px}.clock .ago{font-size:20px}.wrap{padding:0 12px 24px}.legend{display:none}.box{padding:14px}.word{font-size:16px;letter-spacing:3px}.tag{margin:8px 0 0}.mini{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -208,12 +211,10 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
   <div><span class="word">MORPH <b>WATCH</b><i>/ $MORPH</i></span><span class="tag">INDEPENDENT HOLDER DASHBOARD</span></div>
   <div class="chips" id="chips"></div>
  </div>
- <div class="clock" id="clock"></div>
- <div class="ticker" id="ticker"></div>
- <div class="tsub" id="tsub"></div>
- <div class="paper"><b>Paper vs real:</b> AlphaMorph's AI trades on paper only right now. Real trading is disabled, and its few early real trades lost money (per the project's own docs).</div>
+ <div class="clock" id="clock"><span class="ago live">● LOADING LIVE NUMBERS…</span></div>
+ <div class="ticker" id="ticker"><div><span>MARKET CAP</span><b>…</b><span>&nbsp;</span></div><div><span>LIQUIDITY</span><b>…</b><span>&nbsp;</span></div><div><span>24H VOLUME</span><b>…</b><span>&nbsp;</span></div></div>
+ <div class="paper"><b>PAPER ONLY:</b> no real-money trades yet.</div>
  <div id="err" class="err"></div>
- <div id="live" class="err" style="color:var(--mint)"></div>
 
  <h2>▼ <b>TEAM &amp; TREASURY</b> · IS ANYONE DUMPING?</h2>
  <div class="two eq">
@@ -283,11 +284,23 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
   </div>
  </div>
 
+ <div class="dnote" id="stale"></div><div class="dnote" id="live" style="color:var(--mint)"></div>
  <div class="foot"><span>INDEPENDENT HOLDER DASHBOARD · NOT AFFILIATED WITH ALPHAMORPH · NOT FINANCIAL ADVICE</span><span>DATA: DEXSCREENER · GECKOTERMINAL · BLOCKSCOUT · HEY RESEARCH · ALPHAMORPH CHANGELOG · CERTIK SKYNET</span></div>
 </div>
 
+<script>
+// Paint the big three straight away from DexScreener, before the full dashboard code loads.
+(function(){var k=function(v){return v>=1e6?'$'+(v/1e6).toFixed(2)+'M':'$'+(v/1e3).toFixed(1)+'K'};
+fetch('https://api.dexscreener.com/latest/dex/tokens/0x6dbe95076584f869dd09a44131e9a3c13f34d7d6').then(function(r){return r.json()}).then(function(j){
+ var p=(j.pairs||[]).sort(function(a,b){return (b.liquidity&&b.liquidity.usd||0)-(a.liquidity&&a.liquidity.usd||0)})[0]; if(!p)return;
+ var t=document.getElementById('ticker'); if(!t||t.dataset.full)return; var b=t.querySelectorAll('b'); var c=(p.priceChange&&p.priceChange.h24)||0;
+ b[0].textContent=k(p.marketCap||p.fdv); b[1].textContent=k(p.liquidity.usd); b[2].textContent=k(p.volume.h24);
+ var sp=t.querySelectorAll('div > span:last-child'); sp[0].textContent=(c>=0?'+':'')+c.toFixed(1)+'% 24H'; sp[0].className=c>=0?'up':'dn';
+ document.getElementById('clock').innerHTML='<span class="ago live">● LIVE · '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'})+' PT</span>';
+}).catch(function(){});})();
+</script>
 <script type="module">
-import { market as liveMarket, health as liveHealth, pressure as livePressure, hey as liveHey, holdersAndFlows, teamTreasuryStaking } from './lib/core.mjs';
+import { market as liveMarket, health as liveHealth, pressure as livePressure, hey as liveHey, candles as liveCandles, holdersAndFlows, teamTreasuryStaking } from './lib/core.mjs';
 const $=id=>document.getElementById(id);
 const fmtK=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+Math.round(v);
 const fmtM=v=>(Math.abs(v)>=1e6?(v/1e6).toFixed(Math.abs(v)>=1e7?1:2)+'M':Math.abs(v)>=1e3?(v/1e3).toFixed(0)+'K':Math.round(v)+'');
@@ -309,8 +322,10 @@ const vdate=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',h
 function lastVisit(kind,html){const key=kind==='ck'?'certik':kind;return PREV&&PREV[key]?`<div class="lv ${kind}">Your last visit · ${vdate(PREV.at)}: ${html}</div>`:`<div class="lv ${kind}">First visit on this device. Changes since today will show here next time.</div>`;}
 const delta=(now,was,lowerIsBetter,fmt=v=>v)=>{const d=lowerIsBetter?was-now:now-was; if(Math.abs(d)<1e-9) return '<span class="same">no change</span>'; return `<span class="${d>0?'gain':'loss'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d))}</span>`;};
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(t))/6e4));return m<60?m+'M':Math.floor(m/60)+'H '+(m%60)+'M';};
-function clock(d){const t=d.liveAt||d.generatedAt, old=Date.now()-Date.parse(t)>9*3600e3;
-  $('clock').innerHTML=`<span class="ago ${old?'old':''}">UPDATED ${ago(t)} AGO</span><span>${pt(t).toUpperCase()} · next auto-update ≈ ${pt(Date.parse(d.generatedAt)+8*3600e3).toUpperCase()}</span>`;}
+function clock(d){const full=d.liveAt||d.generatedAt, old=Date.now()-Date.parse(full)>9*3600e3;
+  const next=pt(Date.parse(d.generatedAt)+8*3600e3).replace(/^\w+ \d+, /,'');
+  if(d.marketLiveAt) $('clock').innerHTML=`<span class="ago live">● LIVE · ${pt(d.marketLiveAt).replace(/^\w+ \d+, /,'').toUpperCase()}</span><span>prices pulled just now · holder data ${ago((d.asOf&&d.asOf.holders)||full).toLowerCase()} old · next full refresh ≈ ${next}</span>`;
+  else $('clock').innerHTML=`<span class="ago ${old?'old':''}">UPDATED ${ago(full)} AGO</span><span>${pt(full).toUpperCase()} · next ≈ ${next.toUpperCase()}</span>`;}
 const tone={green:'var(--lime)',amber:'var(--yel)',red:'var(--coral)'};
 
 async function load(){
@@ -322,6 +337,8 @@ async function load(){
     try{d.pressure=await livePressure(m);render(d,h);}catch(e){}}).catch(()=>{});
   // HEY's API allows browser requests, so the rank is pulled live on every visit.
   liveHey().then(x=>{if(x&&x.rank){d.hey=x;render(d,h);}}).catch(()=>{});
+  // Candles come from GeckoTerminal, which allows browser requests, so the chart's NOW is live too.
+  liveCandles().then(x=>{if(Array.isArray(x)&&x.length){d.candles=x;render(d,h);}}).catch(()=>{});
   // If the server snapshot of on-chain data is missing or older than 9 hours,
   // refresh it right here in the visitor's browser from Blockscout's public API.
   const age=k=>d.asOf&&d.asOf[k]?Date.now()-Date.parse(d.asOf[k]):Infinity;
@@ -345,12 +362,11 @@ function render(d,hist){
   $('chips').innerHTML=`<div class="chip" style="color:var(--uv)">DAY ${dayN} SINCE LAUNCH</div><div class="chip" style="color:var(--dim)">NOT FINANCIAL ADVICE</div>`;
   clock(d);
   const ch=m.change?.h24??0;
-  $('ticker').innerHTML=`<div><span>MARKET CAP</span><b>${fmtK(m.mcap)}</b><span class="${ch>=0?'up':'dn'}">${pct(ch)} 24H</span></div><div><span>LIQUIDITY</span><b>${fmtK(m.liq)}</b><span>${(m.liq/m.mcap*100).toFixed(1)}% OF MCAP</span></div><div><span>24H VOLUME</span><b>${fmtK(m.vol24)}</b><span>${m.txns24.buys||0} BUYS / ${m.txns24.sells||0} SELLS</span></div>`;
-  $('tsub').textContent=d.marketLiveAt?'● Market numbers are live (DexScreener, pulled when you opened this page at '+pt(d.marketLiveAt)+').':'Market numbers from the last update.';
+  $('ticker').dataset.full=1; $('ticker').innerHTML=`<div><span>MARKET CAP</span><b>${fmtK(m.mcap)}</b><span class="${ch>=0?'up':'dn'}">${pct(ch)} 24H</span></div><div><span>LIQUIDITY</span><b>${fmtK(m.liq)}</b><span>${(m.liq/m.mcap*100).toFixed(1)}% OF CAP</span></div><div><span>24H VOLUME</span><b>${fmtK(m.vol24)}</b><span>${m.txns24.buys||0} B · ${m.txns24.sells||0} S</span></div>`;
   const names={holders:'holder and trading-flow data',chain:'treasury, team and staking data',candles:'chart data',hey:'HEY rank',changelog:'changelog'};
   const stale=Object.entries(d.asOf||{}).filter(([k,v])=>v&&v!==d.generatedAt&&v!==d.liveAt).map(([k,v])=>`${names[k]||k} is from ${pt(v)}`);
   $('err').textContent='';
-  if(stale.length) $('err').textContent='Some sources didn\'t respond on the last update, so the last good values are shown: '+stale.join('; ')+'.';
+  $('stale').textContent=stale.length?'Data ages: '+stale.join('; ')+'.':'';
 
   // tiles
   const t=[];
