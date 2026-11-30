@@ -8,12 +8,12 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chadlxvi.github.io/morph-live/">
 <meta property="og:title" content="MORPH Watch · live independent $MORPH scorecard">
-<meta property="og:description" content="What AlphaMorph ships, holds and earns: research releases, treasury, fees, staking, HEY rank, CertiK and holders. Public on-chain data, auto-updated every 8h.">
+<meta property="og:description" content="What AlphaMorph ships, holds and earns: research releases, treasury, fees, staking, HEY rank, CertiK and holders. Public on-chain data, auto-updated every 2h.">
 <meta property="og:image" content="https://chadlxvi.github.io/morph-live/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MORPH Watch · live independent $MORPH scorecard">
-<meta name="twitter:description" content="What AlphaMorph ships, holds and earns. Public on-chain data, auto-updated every 8h. Not affiliated. Not financial advice.">
+<meta name="twitter:description" content="What AlphaMorph ships, holds and earns. Public on-chain data, auto-updated every 2h. Not affiliated. Not financial advice.">
 <meta name="twitter:image" content="https://chadlxvi.github.io/morph-live/og.png">
 <meta name="twitter:image:alt" content="MORPH Watch: independent live scorecard for $MORPH">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%2307090D%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2220%22 text-anchor=%22middle%22 fill=%22%23B6FF4D%22 font-family=%22monospace%22 font-weight=%22800%22%3EM%3C/text%3E%3C/svg%3E">
@@ -211,14 +211,14 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
   <div><span class="word">MORPH <b>WATCH</b><i>/ $MORPH</i></span><span class="tag">INDEPENDENT HOLDER DASHBOARD</span></div>
   <div class="chips" id="chips"></div>
  </div>
- <div class="clock" id="clock"><span class="ago live">● LOADING LIVE NUMBERS…</span></div>
- <div class="ticker" id="ticker"><div><span>MARKET CAP</span><b>…</b><span>&nbsp;</span></div><div><span>LIQUIDITY</span><b>…</b><span>&nbsp;</span></div><div><span>24H VOLUME</span><b>…</b><span>&nbsp;</span></div></div>
+ <div class="clock" id="clock"><!--SNAP-CLOCK--><span class="ago">UPDATED NOV 30, 12:38 AM PT</span><span>snapshot · live numbers load when the page opens</span><!--/SNAP-CLOCK--></div>
+ <div class="ticker" id="ticker"><!--SNAP-TICKER--><div><span>MARKET CAP</span><b>$267.5K</b><span class="dn">-0.3% 24H</span></div><div><span>LIQUIDITY</span><b>$39.1K</b><span>14.6% OF CAP</span></div><div><span>24H VOLUME</span><b>$23.0K</b><span>96 B · 117 S</span></div><!--/SNAP-TICKER--></div>
  <div class="paper"><b>PAPER ONLY:</b> no real-money trades yet.</div>
  <div id="err" class="err"></div>
 
  <h2>▼ <b>TEAM &amp; TREASURY</b> · IS ANYONE DUMPING?</h2>
  <div class="two eq">
-  <div class="box" style="--c:var(--yel)"><div class="lab">▼ Team &amp; treasury check</div><div class="big3" id="teambig"></div><div class="chk" id="team"></div></div>
+  <div class="box" style="--c:var(--yel)"><div class="lab">▼ Team &amp; treasury check</div><div class="big3" id="teambig"><!--SNAP-TEAM--><div><b>$26.4K</b><span>STABLES IN TREASURY</span></div><div><b>NOV 28</b><span>LAST FEE CLAIM</span></div><div><b class="y">0</b><span>TEAM MORPH SOLD</span></div><!--/SNAP-TEAM--></div><div class="chk" id="team"></div></div>
   <div class="box" style="--c:var(--lime)"><div class="lab">▼ Top 3 wallets · % of supply · last move</div><div id="whales"></div></div>
  </div>
 
@@ -323,7 +323,7 @@ function lastVisit(kind,html){const key=kind==='ck'?'certik':kind;return PREV&&P
 const delta=(now,was,lowerIsBetter,fmt=v=>v)=>{const d=lowerIsBetter?was-now:now-was; if(Math.abs(d)<1e-9) return '<span class="same">no change</span>'; return `<span class="${d>0?'gain':'loss'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d))}</span>`;};
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(t))/6e4));return m<60?m+'M':Math.floor(m/60)+'H '+(m%60)+'M';};
 function clock(d){const full=d.liveAt||d.generatedAt, old=Date.now()-Date.parse(full)>9*3600e3;
-  const next=pt(Date.parse(d.generatedAt)+8*3600e3).replace(/^\w+ \d+, /,'');
+  const next=pt(Date.parse(d.generatedAt)+2*3600e3).replace(/^\w+ \d+, /,'');
   if(d.marketLiveAt) $('clock').innerHTML=`<span class="ago live">● LIVE · ${pt(d.marketLiveAt).replace(/^\w+ \d+, /,'').toUpperCase()}</span><span>prices pulled just now · holder data ${ago((d.asOf&&d.asOf.holders)||full).toLowerCase()} old · next full refresh ≈ ${next}</span>`;
   else $('clock').innerHTML=`<span class="ago ${old?'old':''}">UPDATED ${ago(full)} AGO</span><span>${pt(full).toUpperCase()} · next ≈ ${next.toUpperCase()}</span>`;}
 const tone={green:'var(--lime)',amber:'var(--yel)',red:'var(--coral)'};
@@ -358,7 +358,7 @@ async function load(){
 function render(d,hist){
   const m=d.market,H=d.holders,C=d.chain,hey=d.hey,cl=d.changelog;
   const launch=d.config.launchTs, dayN=Math.floor((Date.parse(d.generatedAt)-Date.parse('2026-11-12T08:00:00Z'))/864e5);
-  const next=Date.parse(d.generatedAt)+8*3600e3;
+  const next=Date.parse(d.generatedAt)+2*3600e3;
   $('chips').innerHTML=`<div class="chip" style="color:var(--uv)">DAY ${dayN} SINCE LAUNCH</div><div class="chip" style="color:var(--dim)">NOT FINANCIAL ADVICE</div>`;
   clock(d);
   const ch=m.change?.h24??0;

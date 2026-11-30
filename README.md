@@ -12,7 +12,7 @@ Not affiliated with AlphaMorph. Not financial advice.
 - **Team & treasury check:** whether team wallets have sold MORPH, treasury balances on Robinhood Chain and Ethereum, and staking payouts.
 
 ## How it updates
-A GitHub Action (`.github/workflows/update.yml`) runs `scripts/collect.mjs` about every 8 hours. It pulls public data and writes `docs/data/latest.json` and `docs/data/history.json`. The page in `docs/` reads those files. You can also run it any time from the **Actions** tab → **Update MORPH Watch data** → **Run workflow**.
+A GitHub Action (`.github/workflows/update.yml`) runs `scripts/collect.mjs` then `scripts/stamp.mjs` about every 2 hours. It pulls public data and writes `docs/data/latest.json` and `docs/data/history.json`. The page in `docs/` reads those files. You can also run it any time from the **Actions** tab → **Update MORPH Watch data** → **Run workflow**.
 
 ## Data sources
 DexScreener (price, liquidity, volume), GeckoTerminal (candles), Blockscout for Robinhood Chain and Ethereum (holders, transfers, team, treasury, staking), HEY Research Builder Radar, and the AlphaMorph changelog RSS feed.
