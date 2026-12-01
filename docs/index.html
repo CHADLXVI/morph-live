@@ -117,6 +117,8 @@ h2 b{color:var(--txt)}
 .box.ck{display:flex;flex-direction:column}
 #certik{flex:1;display:flex;flex-direction:column;justify-content:space-between}
 .two.wide{grid-template-columns:1.9fr 1fr}
+.dt{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}.dt td{padding:7px 4px;border-bottom:1px solid var(--line);color:#C9D3DC}.dt td:nth-child(n+2){text-align:right}.dt tr.rh td{color:var(--lime);font-weight:700}
+.box.fill{display:flex;flex-direction:column}
 .two>*,.three>*,.row>*,.links>*{min-width:0}
 .fill{display:flex;flex-direction:column;justify-content:space-between}
 .fill .dc{display:contents}
@@ -225,8 +227,8 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
  <h2>▼ <b>PRICE STORY</b> · ALPHA CHART</h2>
  <div class="two wide">
   <div class="box chartbox" style="--c:var(--mint)">
-   <div class="lab" style="margin:4px 6px">▼ $MORPH since launch · 4h candles · log scale · market cap in $K</div>
-   <div class="legend"><span><i style="background:var(--mint)"></i>4H CANDLES</span><span><i style="background:var(--yel)"></i>REAL HOLDERS, DAILY</span><span><i style="background:var(--uv)"></i>FIB RETRACE OF THE RUN TO THE HIGH</span><span><i style="background:var(--coral)"></i>RANGE HIGH</span><span><i style="background:var(--org)"></i>FAILED BREAKOUT</span><span><i style="background:var(--lime)"></i>RANGE LOW</span></div>
+   <div class="lab" style="margin:4px 6px">▼ $MORPH since launch · 4h candles · log scale · market cap in $K · <span id="chartstamp" style="color:var(--lime)"></span></div>
+   <div class="legend"><span><i style="background:var(--mint)"></i>4H CANDLES</span><span><i style="background:var(--yel)"></i>REAL HOLDERS, DAILY</span><span><i style="background:var(--uv)"></i>FIB RETRACE OF THE RUN TO THE HIGH</span><span><i style="background:var(--coral)"></i>RESISTANCE</span><span><i style="background:var(--org)"></i>REJECTION</span><span><i style="background:var(--lime)"></i>SUPPORT</span></div>
    <svg id="chart" viewBox="0 0 1000 470" preserveAspectRatio="xMidYMid meet"></svg>
   </div>
   <div class="box" style="--c:var(--coral)">
@@ -247,6 +249,17 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
    <div class="box" style="--c:var(--pink)"><div class="lab">▼ Holders</div><div class="stats" id="stats"></div></div>
   </div>
   <div class="box fill" style="--c:var(--cy)"><div class="hhead"><div class="lab">▼ Market health</div><div class="badge" id="verdict"></div></div><div id="gauges" class="dc"></div><div class="lab" style="margin-top:22px">▼ Buy / sell pressure · by dollar size</div><div id="press" class="dc"></div></div>
+ </div>
+
+ <h2>▼ <b>CHAIN FLOW</b> · IS MONEY STILL COMING TO ROBINHOOD CHAIN?</h2>
+ <div class="two eq">
+  <div class="box fill" style="--c:var(--uv)"><div class="lab">▼ DEX volume · last 14 days · Robinhood Chain vs the big 4</div>
+   <div class="legend" id="dexlegend"></div>
+   <svg id="dexchart" viewBox="0 0 640 300" preserveAspectRatio="xMidYMid meet" style="width:100%;flex:1"></svg></div>
+  <div class="box fill" style="--c:var(--lime)"><div class="lab">▼ Robinhood Chain's share of DEX trading</div>
+   <div class="stats" id="dexstats"></div>
+   <div id="dextable"></div>
+   <div class="note" id="dexnote"></div></div>
  </div>
 
  <details class="box" style="--c:var(--lime);margin-top:24px"><summary><span class="lab">▼ What shipped · <span id="shipcount"></span></span><span class="tg">SHOW</span></summary><div class="log" id="log"></div></details>
@@ -300,7 +313,7 @@ fetch('https://api.dexscreener.com/latest/dex/tokens/0x6dbe95076584f869dd09a4413
 }).catch(function(){});})();
 </script>
 <script type="module">
-import { market as liveMarket, health as liveHealth, pressure as livePressure, hey as liveHey, candles as liveCandles, holdersAndFlows, teamTreasuryStaking } from './lib/core.mjs';
+import { market as liveMarket, health as liveHealth, pressure as livePressure, hey as liveHey, candles as liveCandles, holdersAndFlows, teamTreasuryStaking, dexChains as liveDex } from './lib/core.mjs';
 const $=id=>document.getElementById(id);
 const fmtK=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+Math.round(v);
 const fmtM=v=>(Math.abs(v)>=1e6?(v/1e6).toFixed(Math.abs(v)>=1e7?1:2)+'M':Math.abs(v)>=1e3?(v/1e3).toFixed(0)+'K':Math.round(v)+'');
@@ -323,9 +336,9 @@ function lastVisit(kind,html){const key=kind==='ck'?'certik':kind;return PREV&&P
 const delta=(now,was,lowerIsBetter,fmt=v=>v)=>{const d=lowerIsBetter?was-now:now-was; if(Math.abs(d)<1e-9) return '<span class="same">no change</span>'; return `<span class="${d>0?'gain':'loss'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d))}</span>`;};
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(t))/6e4));return m<60?m+'M':Math.floor(m/60)+'H '+(m%60)+'M';};
 function clock(d){const full=d.liveAt||d.generatedAt, old=Date.now()-Date.parse(full)>9*3600e3;
-  const next=pt(Date.parse(d.generatedAt)+2*3600e3).replace(/^\w+ \d+, /,'');
-  if(d.marketLiveAt) $('clock').innerHTML=`<span class="ago live">● LIVE · ${pt(d.marketLiveAt).replace(/^\w+ \d+, /,'').toUpperCase()}</span><span>prices pulled just now · holder data ${ago((d.asOf&&d.asOf.holders)||full).toLowerCase()} old · next full refresh ≈ ${next}</span>`;
-  else $('clock').innerHTML=`<span class="ago ${old?'old':''}">UPDATED ${ago(full)} AGO</span><span>${pt(full).toUpperCase()} · next ≈ ${next.toUpperCase()}</span>`;}
+  const nx=Date.parse(d.generatedAt)+3600e3; const next=nx>Date.now()?'next server snapshot ≈ '+pt(nx).replace(/^\w+ \d+, /,''):'server snapshot '+ago(d.generatedAt).toLowerCase()+' old (prices, chart and holders refresh live here)';
+  if(d.marketLiveAt) $('clock').innerHTML=`<span class="ago live">● LIVE · ${pt(d.marketLiveAt).replace(/^\w+ \d+, /,'').toUpperCase()}</span><span>prices pulled just now · holder data ${ago((d.asOf&&d.asOf.holders)||full).toLowerCase()} old · ${next}</span>`;
+  else $('clock').innerHTML=`<span class="ago ${old?'old':''}">UPDATED ${ago(full)} AGO</span><span>${pt(full).toUpperCase()} · ${next}</span>`;}
 const tone={green:'var(--lime)',amber:'var(--yel)',red:'var(--coral)'};
 
 async function load(){
@@ -338,7 +351,14 @@ async function load(){
   // HEY's API allows browser requests, so the rank is pulled live on every visit.
   liveHey().then(x=>{if(x&&x.rank){d.hey=x;render(d,h);}}).catch(()=>{});
   // Candles come from GeckoTerminal, which allows browser requests, so the chart's NOW is live too.
-  liveCandles().then(x=>{if(Array.isArray(x)&&x.length){d.candles=x;render(d,h);}}).catch(()=>{});
+  // Chart candles: live on load, retried once if GeckoTerminal is busy, then refreshed every 5 minutes.
+  const pullCandles=async(retry)=>{try{const x=await liveCandles();if(Array.isArray(x)&&x.length){d.candles=x;d.candlesLiveAt=new Date().toISOString();render(d,h);return;}}catch(e){}
+    if(retry) setTimeout(()=>pullCandles(false),20e3);};
+  pullCandles(true);
+  liveDex().then(x=>{if(x&&x.series&&x.series.length){d.dex=x;render(d,h);}}).catch(()=>{});
+  setInterval(()=>{liveMarket().then(async m=>{d.market=m;d.health=liveHealth(m);d.marketLiveAt=new Date().toISOString();render(d,h);
+      try{d.pressure=await livePressure(m);render(d,h);}catch(e){}}).catch(()=>{});
+    pullCandles(false);},5*60e3);
   // If the server snapshot of on-chain data is missing or older than 9 hours,
   // refresh it right here in the visitor's browser from Blockscout's public API.
   const age=k=>d.asOf&&d.asOf[k]?Date.now()-Date.parse(d.asOf[k]):Infinity;
@@ -464,6 +484,35 @@ function render(d,hist){
     $('flownote').innerHTML=`Through the main pool: <b style="color:#fff">${fmtM(f.poolBought)} bought</b> vs <b style="color:#fff">${fmtM(f.poolSold)} sold</b> (net ${net>=0?'buying':'selling'} ${fmtM(Math.abs(net))}). ${exited} wallets sold out; ${co.New.wallets} new wallets bought in. Wallet-to-wallet transfers count too.`;}
 
   drawChart(d.candles||[],days,last);
+  {const st=$('chartstamp'); if(st){const live=d.candlesLiveAt; st.textContent=live?'live · updated '+pt(live).replace(/^\w+ \d+, /,''):'snapshot · '+pt((d.asOf&&d.asOf.candles)||d.generatedAt); st.style.color=live?'var(--lime)':'var(--yel)';}}
+  drawDex(d.dex);
+}
+
+const fmtV=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':'$'+Math.round(v/1e6)+'M';
+function drawDex(x){
+  if(!x||!x.series||!x.series.length){ if($('dexnote')) $('dexnote').textContent='DEX volume data unavailable right now.'; return; }
+  const cols={'Robinhood Chain':'#B6FF4D','Ethereum':'#8FA3B8','Solana':'#9B7BFF','Base':'#2FD6E8','BSC':'#F4D35E'};
+  const order=['Robinhood Chain','Ethereum','Solana','Base','BSC'];
+  $('dexlegend').innerHTML=order.map(n=>`<span><i style="background:${cols[n]}"></i>${n.toUpperCase()}</span>`).join('');
+  const S=x.series, W=640,H=300,L=46,R=52,T=14,B=30, n=S.length, bw=(W-L-R)/n;
+  const mx=Math.max(...S.map(r=>r.tot))*1.08, Y=v=>T+(H-T-B)*(1-v/mx);
+  const smx=0.16, YS=v=>T+(H-T-B)*(1-v/smx);
+  let s='';
+  for(const v of [0,1e9,2e9,3e9,4e9,5e9,6e9,7e9,8e9].filter(v=>v<mx)) s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1C2630"/><text x="${L-6}" y="${Y(v)+4}" fill="#4A5763" font-size="10" text-anchor="end">$${v/1e9}B</text>`;
+  S.forEach((r,i)=>{let y0=0;const x0=L+i*bw+bw*0.15,w=bw*0.7;
+    for(const nm of [...order].reverse()){const v=r.v[nm]||0;s+=`<rect x="${x0}" y="${Y(y0+v)}" width="${w}" height="${Y(y0)-Y(y0+v)}" fill="${cols[nm]}" opacity="${nm==='Robinhood Chain'?1:.35}"/>`;y0+=v;}
+    const dd=new Date(r.t*1000); if(i%2===0) s+=`<text x="${x0+w/2}" y="${H-10}" fill="#4A5763" font-size="10" text-anchor="middle">${dd.toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'}).toUpperCase()}</text>`;});
+  // Robinhood share line (right axis)
+  const pts=S.map((r,i)=>`${L+i*bw+bw/2},${YS(r.rhShare)}`).join(' ');
+  s+=`<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="2"/>`;
+  S.forEach((r,i)=>{s+=`<circle cx="${L+i*bw+bw/2}" cy="${YS(r.rhShare)}" r="2.6" fill="#fff"/>`;});
+  const lr=S[S.length-1]; s+=`<text x="${W-R+4}" y="${YS(lr.rhShare)+4}" fill="#fff" font-size="11" font-weight="700">${(lr.rhShare*100).toFixed(1)}%</text>`;
+  s+=`<text x="${W-R+4}" y="${T+8}" fill="#7E8C99" font-size="9">RH SHARE</text>`;
+  $('dexchart').innerHTML=s;
+  const rh=x.rh, up=rh.shareLast7>=rh.sharePrev7;
+  $('dexstats').innerHTML=`<div><b>${fmtV(rh.v24)}</b><span>robinhood chain DEX volume, 24h</span></div><div><b style="color:var(--lime)">${(rh.share7*100).toFixed(1)}%</b><span>its share of the five, last 7 days</span></div><div><b style="color:${up?'var(--lime)':'var(--coral)'}">${(rh.sharePrev7*100).toFixed(1)}% → ${(rh.shareLast7*100).toFixed(1)}%</b><span>avg daily share, prior week → this week</span></div><div><b>#${rh.rank24} of 5</b><span>by 24h volume among these chains</span></div>`;
+  $('dextable').innerHTML='<table class="dt"><tr><td style="color:var(--mut);font-size:11px">CHAIN</td><td style="color:var(--mut);font-size:11px">24H VOLUME</td><td style="color:var(--mut);font-size:11px">THIS WEEK VS LAST</td></tr>'+[...x.chains].sort((a,b)=>b.v24-a.v24).map(c=>`<tr class="${c.name==='Robinhood Chain'?'rh':''}"><td>${c.name}</td><td>${fmtV(c.v24)}</td><td style="color:${c.ch7d>=0?'var(--lime)':'var(--coral)'}">${c.ch7d>0?'+':''}${(+c.ch7d).toFixed(1)}%</td></tr>`).join('')+'</table>';
+  $('dexnote').innerHTML=`${up?`Robinhood Chain is <b style="color:#fff">taking share</b>: all five chains together traded ${x.allCh7d<0?'less':'more'} this week (${x.allCh7d>0?'+':''}${x.allCh7d.toFixed(0)}%), and Robinhood ${rh.ch7d>=x.allCh7d?'held up better':'kept pace'} (${rh.ch7d>0?'+':''}${rh.ch7d.toFixed(0)}%).`:`Robinhood Chain is <b style="color:#fff">losing share</b> this week versus the big 4.`} All DEX trading on each chain, not just $MORPH. Source: DefiLlama · ${pt(x.at)}.`;
 }
 
 function drawChart(c,days,last){

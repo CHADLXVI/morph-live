@@ -2,8 +2,8 @@ name: Update MORPH Watch data
 
 on:
   schedule:
-    # about every 2 hours (UTC); minute 17 avoids the top-of-hour queue
-    - cron: '17 */2 * * *'
+    # hourly (UTC): GitHub often skips scheduled runs, so more slots = more updates; minute 17 avoids the top-of-hour queue
+    - cron: '17 * * * *'
   workflow_dispatch: {}
 
 permissions:

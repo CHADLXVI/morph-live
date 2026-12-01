@@ -282,6 +282,41 @@ export async function certik() {
   return { score: Number(m[2]), grade: m[3], partial: !!m[1], at: new Date().toISOString() };
 }
 
+
+// DEX volume by chain (DefiLlama, browser-friendly). Robinhood Chain vs the other big DEX chains.
+export const DEX_CHAINS = [['Robinhood Chain','robinhood%20chain'],['Ethereum','ethereum'],['Solana','solana'],['Base','base'],['BSC','bsc']];
+export async function dexChains() {
+  const rows = [];
+  for (const [name, slug] of DEX_CHAINS) {
+    const j = await getJson(`https://api.llama.fi/overview/dexs/${slug}?excludeTotalDataChart=false&excludeTotalDataChartBreakdown=true`);
+    const ch = (j.totalDataChart || []).slice(-15);
+    rows.push({ name, v24: j.total24h, v7: j.total7d, ch1d: j.change_1d, ch7d: j.change_7d, daily: ch });
+  }
+  // daily share of the five, using days every chain has (last 14 complete days)
+  const days = rows[0].daily.map(d => d[0]).filter(t => rows.every(r => r.daily.some(d => d[0] === t))).slice(-15, -1);
+  const series = days.map(t => {
+    const v = Object.fromEntries(rows.map(r => [r.name, r.daily.find(d => d[0] === t)[1]]));
+    const tot = Object.values(v).reduce((a, b) => a + b, 0);
+    return { t, v, tot, rhShare: v['Robinhood Chain'] / tot };
+  });
+  const tot7 = rows.reduce((a, r) => a + (r.v7 || 0), 0);
+  const rh = rows[0];
+  const last7 = series.slice(-7), prev7 = series.slice(-14, -7);
+  const avg = a => a.reduce((x, y) => x + y.rhShare, 0) / Math.max(1, a.length);
+  // week-over-week change from the same 14 complete days, so every number on the panel uses one window
+  const sumW = (nm, a) => a.reduce((x, y) => x + y.v[nm], 0);
+  for (const r of rows) { const a = sumW(r.name, last7), b = sumW(r.name, prev7); r.wk = a; r.wkPrev = b; r.ch7d = b ? (a / b - 1) * 100 : null; }
+  const allA = rows.reduce((x, r) => x + r.wk, 0), allB = rows.reduce((x, r) => x + r.wkPrev, 0);
+  return {
+    at: new Date().toISOString(),
+    allCh7d: (allA / allB - 1) * 100,
+    chains: rows.map(({ daily, ...r }) => r),
+    series,
+    rh: { v24: rh.v24, v7: rh.v7, ch7d: rh.ch7d, share7: rh.wk / allA, shareLast7: avg(last7), sharePrev7: avg(prev7),
+          rank24: 1 + rows.filter(r => r.v24 > rh.v24).length },
+  };
+}
+
 export async function collect() {
   const errors = [];
   const safe = async (name, fn) => { try { return await fn(); } catch (e) { errors.push(`${name}: ${e.message}`); return null; } };
@@ -296,6 +331,7 @@ export async function collect() {
     hey: await safe('hey', hey),
     changelog: await safe('changelog', changelog),
     certik: await safe('certik', certik),
+    dex: await safe('dex', dexChains),
     config: { realLine: CFG.realLine, baseline: CFG.baseline, launchTs: CFG.launchTs },
     errors,
   };
