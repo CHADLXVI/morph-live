@@ -337,7 +337,7 @@ const delta=(now,was,lowerIsBetter,fmt=v=>v)=>{const d=lowerIsBetter?was-now:now
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(t))/6e4));return m<60?m+'M':Math.floor(m/60)+'H '+(m%60)+'M';};
 function clock(d){const full=d.liveAt||d.generatedAt, old=Date.now()-Date.parse(full)>9*3600e3;
   const nx=Date.parse(d.generatedAt)+3600e3; const next=nx>Date.now()?'next server snapshot ≈ '+pt(nx).replace(/^\w+ \d+, /,''):'server snapshot '+ago(d.generatedAt).toLowerCase()+' old (prices, chart and holders refresh live here)';
-  if(d.marketLiveAt) $('clock').innerHTML=`<span class="ago live">● LIVE · ${pt(d.marketLiveAt).replace(/^\w+ \d+, /,'').toUpperCase()}</span><span>prices pulled just now · holder data ${ago((d.asOf&&d.asOf.holders)||full).toLowerCase()} old · ${next}</span>`;
+  if(d.marketLiveAt) $('clock').innerHTML=`<span class="ago live">● LIVE · ${pt(d.marketLiveAt).replace(/^\w+ \d+, /,'').toUpperCase()}</span><span>prices pulled just now · ${d.refreshing?'<b style="color:var(--yel)">holder data updating now (about 30 sec)…</b>':'holder data '+ago((d.asOf&&d.asOf.holders)||full).toLowerCase()+' old'} · ${next}</span>`;
   else $('clock').innerHTML=`<span class="ago ${old?'old':''}">UPDATED ${ago(full)} AGO</span><span>${pt(full).toUpperCase()} · ${next}</span>`;}
 const tone={green:'var(--lime)',amber:'var(--yel)',red:'var(--coral)'};
 
@@ -364,14 +364,20 @@ async function load(){
   const age=k=>d.asOf&&d.asOf[k]?Date.now()-Date.parse(d.asOf[k]):Infinity;
   const force=new URLSearchParams(location.search).has('live');
   if(force||age('holders')>9*3600e3||age('chain')>9*3600e3||!d.holders||!d.chain||!d.holders.top3){
-    $('live').textContent='Refreshing holder, treasury and staking numbers live from the block explorer…';
-    try{
-      const m=await liveMarket(); const [H,C]=await Promise.all([holdersAndFlows(m.price),teamTreasuryStaking()]);
-      const now=new Date().toISOString();
-      d.market=m; d.health=liveHealth(m); d.holders=H; d.chain=C; d.asOf={...(d.asOf||{}),holders:now,chain:now};
-      d.liveAt=now; render(d,h);
-      $('live').textContent='Holder, treasury and staking numbers were refreshed live in your browser at '+pt(now)+'.';
-    }catch(e){ $('live').textContent='Live refresh failed ('+e.message.slice(0,80)+'); showing the last saved snapshot.'; }
+    const refresh=async(retry)=>{
+      d.refreshing=true; render(d,h);
+      $('live').textContent='Refreshing holder, treasury and staking numbers live from the block explorer…';
+      try{
+        const m=d.market&&d.marketLiveAt?d.market:await liveMarket(); const [H,C]=await Promise.all([holdersAndFlows(m.price),teamTreasuryStaking()]);
+        const now=new Date().toISOString();
+        d.holders=H; d.chain=C; d.asOf={...(d.asOf||{}),holders:now,chain:now};
+        d.liveAt=now; d.refreshing=false; render(d,h);
+        $('live').textContent='Holder, treasury and staking numbers were refreshed live in your browser at '+pt(now)+'.';
+      }catch(e){ d.refreshing=false; render(d,h);
+        $('live').textContent='Live refresh failed ('+e.message.slice(0,80)+'); showing the last saved snapshot'+(retry?', retrying in 1 minute.':'.');
+        if(retry) setTimeout(()=>refresh(false),60e3); }
+    };
+    await refresh(true);
   }
 }
 

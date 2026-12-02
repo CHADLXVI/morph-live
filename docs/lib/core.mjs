@@ -139,10 +139,13 @@ export async function candles() {
 // ---------- holders + 24h flows ----------
 export async function holdersAndFlows(price) {
   const bs = CFG.blockscout;
-  const hs = await pages(`${bs}/tokens/${CFG.token}/holders`, { maxPages: 80 });
   const since = Date.now() - 24 * 3600e3;
-  const tr = (await pages(`${bs}/tokens/${CFG.token}/transfers`, { maxPages: 60, stop: (t) => Date.parse(t.timestamp) < since }))
-    .filter((t) => Date.parse(t.timestamp) >= since);
+  // holders and the last 24h of transfers are independent, so page through both at once
+  const [hs, trAll] = await Promise.all([
+    pages(`${bs}/tokens/${CFG.token}/holders`, { maxPages: 80 }),
+    pages(`${bs}/tokens/${CFG.token}/transfers`, { maxPages: 60, stop: (t) => Date.parse(t.timestamp) < since }),
+  ]);
+  const tr = trAll.filter((t) => Date.parse(t.timestamp) >= since);
 
   const info = {}, now = {};
   for (const h of hs) { const a = lc(h.address.hash); now[a] = BigInt(h.value); info[a] = h.address; }
@@ -179,8 +182,7 @@ export async function holdersAndFlows(price) {
   const L100 = BigInt(Math.round(100 / price)) * E18;
   // top 3 personal wallets by balance, with their latest MORPH move
   const topA = Object.keys(now).filter((a) => P(a) && now[a] > 0n).sort((x, y) => (now[y] > now[x] ? 1 : -1)).slice(0, 3);
-  const top3 = [];
-  for (const a of topA) {
+  const top3 = await Promise.all(topA.map(async (a) => {
     const row = { addr: a.slice(0, 6) + '…' + a.slice(-4), morph: toNum(now[a]), pct: toNum(now[a]) / 1e9 * 100, team: a === CFG.funded, last: null };
     try {
       const j = await getJson(`${bs}/addresses/${a}/token-transfers?type=ERC-20&token=${CFG.token}`);
@@ -191,9 +193,8 @@ export async function holdersAndFlows(price) {
         row.last = { ts: t.timestamp, amount: toNum(BigInt(t.total.value)), kind: inbound ? (viaPool ? 'bought' : 'received') : (viaPool ? 'sold' : 'sent') };
       }
     } catch (e) { /* leave last move empty */ }
-    top3.push(row);
-    await sleep(300);
-  }
+    return row;
+  }));
   return {
     top3,
     holders: cnt(now, () => true), holders24hAgo: cnt(ref, () => true),
