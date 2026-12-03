@@ -1,10 +1,10 @@
 [
  {
   "day": "2026-12-03",
-  "dataAsOf": "2026-12-01T03:38:29.000Z",
-  "decisions": 189755,
+  "dataAsOf": "2026-12-03T04:45:54.000Z",
+  "decisions": 203079,
   "entered": 139,
-  "vetoed": 23466,
+  "vetoed": 24954,
   "alive": [
    "c0",
    "c58",
@@ -19,7 +19,7 @@
   "integrity": true,
   "live": false,
   "realTrades": 0,
-  "refreshFailures": 1,
+  "refreshFailures": 0,
   "paperBrain": {
    "n": 139,
    "wins": 5,
