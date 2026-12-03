@@ -318,6 +318,69 @@ export async function dexChains() {
   };
 }
 
+
+// ---------- AlphaMorph Brain Lab (free public research API, CORS-open) ----------
+const BRAIN = 'https://lab.alphamorph.si/api/v1';
+const REASON_TXT = {
+  go: 'all gates passed: GO beat NO-GO', sensory_only: 'entered on market signals alone',
+  threshold: 'signal too weak to act', nogo: 'NO-GO beat GO', no_plan: 'no plan strong enough',
+  threat_veto: 'threat alarm vetoed it', risk_veto: 'risk check vetoed it', acc_conflict: 'specialists disagreed, so it braked',
+  attention_floor: 'not enough attention on the token',
+};
+export const brainReason = (r) => { const b = String(r || '').replace(/^sensory_only:/, ''); return REASON_TXT[b] || b.replace(/_/g, ' '); };
+async function brainPages(kind, max = 12) {
+  const out = []; let cur = null;
+  for (let i = 0; i < max; i++) {
+    const j = await getJson(`${BRAIN}/events?kind=${kind}&limit=100` + (cur ? `&cursor=${cur}` : ''));
+    const d = j.data || {}; out.push(...(d.items || [])); cur = d.next_cursor;
+    if (!cur || !(d.items || []).length) break;
+    await sleep(1100);
+  }
+  return out;
+}
+// light = status + candidates + latest decisions (safe to call from a visitor's browser)
+export async function brain({ light = false } = {}) {
+  const st = (await getJson(`${BRAIN}/status`)).data;
+  const cands = ((await getJson(`${BRAIN}/candidates`)).data || {}).items || [];
+  const enters = ((await getJson(`${BRAIN}/decisions?action=enter&limit=5`)).data || {}).items || [];
+  const sits = ((await getJson(`${BRAIN}/decisions?action=abstain&limit=5`)).data || {}).items || [];
+  const c = st.counts || {}, dec = c.decisions || {};
+  const alive = cands.filter((x) => x.status === 'shadow').map((x) => ({ id: x.id, family: (x.mutation && (x.mutation.family || x.mutation.kind)) || 'root', parent: x.parent_id, decisions: x.decisions, entered: x.entered, closed: x.closed_shadow }));
+  const fam = {};
+  for (const x of cands) { const f = (x.mutation && (x.mutation.family || x.mutation.kind)) || 'root'; fam[f] = fam[f] || { born: 0, alive: 0 }; fam[f].born++; if (x.status === 'shadow') fam[f].alive++; }
+  const asOfTs = (st.dataset && st.dataset.as_of && st.dataset.as_of.ts) || null;
+  const out = {
+    fetchedAt: new Date().toISOString(),
+    dataAsOf: asOfTs ? new Date(asOfTs * 1000).toISOString() : null,
+    datasetId: st.dataset && st.dataset.dataset_id,
+    integrity: { match: !!(st.chain && st.chain.matches), records: st.chain && st.chain.replayed_length },
+    refresh: st.refresh || null,
+    live: !!(st.live && st.live.enabled),
+    realTrades: st.real_executed_trades || 0,
+    decisions: (dec.by_action ? (dec.by_action.enter || 0) + (dec.by_action.abstain || 0) : 0),
+    entered: (dec.by_action && dec.by_action.enter) || 0,
+    vetoed: (dec.by_stage && dec.by_stage.veto) || 0,
+    observations: st.dataset && st.dataset.observations && st.dataset.observations.count,
+    variants: { total: cands.length, alive: alive.length, retired: cands.filter((x) => x.status === 'retired').length },
+    alive, families: fam,
+    latest: [...enters.slice(0, 2), ...sits.slice(0, 3)].sort((a, b) => b.t - a.t).map((x) => ({ t: x.t, seq: x.seq, cand: x.candidate, action: x.action, reason: x.reason, why: brainReason(x.reason), token: x.token, regime: x.regime })),
+  };
+  if (light) return out;
+  // paper scoreboard (PAPER = closed shadow positions, modelled fees+gas; never real trades)
+  const L = await brainPages('learning', 20);
+  const B = await brainPages('baseline_close', 20);
+  const sum = (arr) => { const n = arr.length, w = arr.filter((v) => v > 0).length, avg = n ? arr.reduce((a, b) => a + b, 0) / n : 0; return { n, wins: w, avgPct: +(avg * 100).toFixed(2) }; };
+  const by = {};
+  for (const e of L) { const k = e.candidate || '?'; (by[k] = by[k] || []).push((e.body.memory_insert ? e.body.memory_insert.ret_ppm : e.body.ret_ppm) / 1e6); }
+  out.paper = {
+    brain: sum(L.map((e) => (e.body.memory_insert ? e.body.memory_insert.ret_ppm : e.body.ret_ppm) / 1e6)),
+    baseline: sum(B.map((e) => e.body.ret_ppm / 1e6)),
+    alive: Object.fromEntries(alive.map((a) => [a.id, sum(by[a.id] || [])])),
+    exits: L.reduce((m, e) => { const r = e.body.reason || 'other'; m[r] = (m[r] || 0) + 1; return m; }, {}),
+  };
+  return out;
+}
+
 export async function collect() {
   const errors = [];
   const safe = async (name, fn) => { try { return await fn(); } catch (e) { errors.push(`${name}: ${e.message}`); return null; } };
@@ -333,6 +396,7 @@ export async function collect() {
     changelog: await safe('changelog', changelog),
     certik: await safe('certik', certik),
     dex: await safe('dex', dexChains),
+    brain: await safe('brain', () => brain()),
     config: { realLine: CFG.realLine, baseline: CFG.baseline, launchTs: CFG.launchTs },
     errors,
   };

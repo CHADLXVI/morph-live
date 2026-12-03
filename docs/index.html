@@ -205,6 +205,8 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
 .zchip{font-size:10px;letter-spacing:2px;padding:2px 6px;margin-left:8px;border:1px solid currentColor;vertical-align:2px}
 @media (max-width:1100px){.links{grid-template-columns:1fr}.row{grid-template-columns:repeat(2,1fr)}.two,.three,.two.wide,.two.eq{grid-template-columns:1fr}}
 @media (max-width:560px){.tag{display:none}.chips .chip:last-child{display:none}.bar{padding:12px 0}.clock .ago{font-size:22px}.clock span{font-size:11px}.ticker b{font-size:24px!important}.ticker span{font-size:9.5px!important;letter-spacing:1px!important}.paper{font-size:12px}.crow{grid-template-columns:92px minmax(0,1fr) 58px;font-size:11px}.prow{grid-template-columns:36px minmax(0,1fr)}.pchg b{font-size:16px}.whale .p{font-size:18px}.hrow{grid-template-columns:90px 1fr 52px}.heytop b{font-size:26px}.chip{font-size:10px;padding:4px 7px;letter-spacing:1px}.row{grid-template-columns:1fr 1fr;gap:8px}.k{padding:12px}.k .big{font-size:26px}.k .s{font-size:11px}.ticker{grid-template-columns:1fr 1fr 1fr;gap:6px}.ticker div{padding:10px 8px}.ticker span{font-size:9px;letter-spacing:1px}.clock .ago{font-size:20px}.wrap{padding:0 12px 24px}.legend{display:none}.box{padding:14px}.word{font-size:16px;letter-spacing:3px}.tag{margin:8px 0 0}.mini{grid-template-columns:1fr}}
+.fam{display:grid;grid-template-columns:120px 1fr 44px;gap:8px;align-items:center;font-size:12px;color:#C9D3DC;margin-top:7px}.fam .bar{height:10px!important;align-self:center;background:#1C2630;position:relative}.fam .bar i{position:absolute;left:0;top:0;bottom:0;background:rgba(255,122,217,.35)}.fam .bar em{position:absolute;left:0;top:0;bottom:0;background:var(--pink)}.fam b{text-align:right;color:#fff}
+.feed{display:grid;grid-template-columns:62px 44px 1fr;gap:8px;font-size:12.5px;padding:7px 0;border-bottom:1px solid var(--line);color:#C9D3DC}.feed .a{font-weight:800}.feed .a.en{color:var(--lime)}.feed .a.ab{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -262,6 +264,21 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
    <div class="note" id="dexnote"></div></div>
  </div>
 
+
+ <h2>▼ <b>THE BRAIN</b> · WHAT ALPHAMORPH'S AI IS ACTUALLY DOING</h2>
+ <div class="two eq">
+  <div class="box fill" style="--c:var(--pink)"><div class="hhead"><div class="lab">▼ Brain vitals · Brain Lab data</div><div class="badge" id="brainbadge"></div></div>
+   <div class="stats" id="brainstats"></div>
+   <div class="lab" style="margin-top:18px">▼ Evolution · mutations tried vs still alive</div>
+   <div id="brainfam"></div>
+   <div class="note" id="brainnote"></div></div>
+  <div class="box fill" style="--c:var(--yel)"><div class="lab">▼ Paper scoreboard · simulated trades, never real money</div>
+   <div class="stats" id="brainpaper"></div>
+   <div id="braintable"></div>
+   <div class="lab" style="margin-top:18px">▼ Latest decisions</div>
+   <div id="brainfeed"></div></div>
+ </div>
+
  <details class="box" style="--c:var(--lime);margin-top:24px"><summary><span class="lab">▼ What shipped · <span id="shipcount"></span></span><span class="tg">SHOW</span></summary><div class="log" id="log"></div></details>
 
  <h2>▼ <b>PROJECT HEALTH</b> · ALPHA CHECK</h2>
@@ -313,7 +330,7 @@ fetch('https://api.dexscreener.com/latest/dex/tokens/0x6dbe95076584f869dd09a4413
 }).catch(function(){});})();
 </script>
 <script type="module">
-import { market as liveMarket, health as liveHealth, pressure as livePressure, hey as liveHey, candles as liveCandles, holdersAndFlows, teamTreasuryStaking, dexChains as liveDex } from './lib/core.mjs';
+import { brain as liveBrain, market as liveMarket, health as liveHealth, pressure as livePressure, hey as liveHey, candles as liveCandles, holdersAndFlows, teamTreasuryStaking, dexChains as liveDex } from './lib/core.mjs';
 const $=id=>document.getElementById(id);
 const fmtK=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+Math.round(v);
 const fmtM=v=>(Math.abs(v)>=1e6?(v/1e6).toFixed(Math.abs(v)>=1e7?1:2)+'M':Math.abs(v)>=1e3?(v/1e3).toFixed(0)+'K':Math.round(v)+'');
@@ -356,6 +373,7 @@ async function load(){
     if(retry) setTimeout(()=>pullCandles(false),20e3);};
   pullCandles(true);
   liveDex().then(x=>{if(x&&x.series&&x.series.length){d.dex=x;render(d,h);}}).catch(()=>{});
+  liveBrain({light:true}).then(x=>{if(x){d.brain={...(d.brain||{}),...x};render(d,h);}}).catch(()=>{});
   setInterval(()=>{liveMarket().then(async m=>{d.market=m;d.health=liveHealth(m);d.marketLiveAt=new Date().toISOString();render(d,h);
       try{d.pressure=await livePressure(m);render(d,h);}catch(e){}}).catch(()=>{});
     pullCandles(false);},5*60e3);
@@ -492,9 +510,29 @@ function render(d,hist){
   drawChart(d.candles||[],days,last);
   {const st=$('chartstamp'); if(st){const live=d.candlesLiveAt; st.textContent=live?'live · updated '+pt(live).replace(/^\w+ \d+, /,''):'snapshot · '+pt((d.asOf&&d.asOf.candles)||d.generatedAt); st.style.color=live?'var(--lime)':'var(--yel)';}}
   drawDex(d.dex);
+  drawBrain(d.brain);
 }
 
 const fmtV=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':'$'+Math.round(v/1e6)+'M';
+function drawBrain(b){
+  if(!b){ if($('brainnote')) $('brainnote').textContent='Brain Lab data unavailable right now.'; return; }
+  const n=v=>Number(v||0).toLocaleString('en-US');
+  const age=b.dataAsOf?Math.round((Date.now()-Date.parse(b.dataAsOf))/36e5):null;
+  const ok=b.integrity&&b.integrity.match;
+  $('brainbadge').innerHTML=ok?'● RECORD VERIFIED':'● RECORD MISMATCH'; $('brainbadge').style.color=ok?'var(--lime)':'var(--coral)'; $('brainbadge').style.borderColor=ok?'var(--lime)':'var(--coral)';
+  $('brainstats').innerHTML=`<div><b>${n(b.decisions)}</b><span>decisions logged</span></div><div><b style="color:var(--lime)">${n(b.entered)}</b><span>times it chose to trade (${(b.entered/b.decisions*100).toFixed(2)}%)</span></div><div><b>${b.variants.alive} <small style="color:var(--mut);font-size:14px">/ ${b.variants.total}</small></b><span>brain variants still alive</span></div><div><b style="color:${b.realTrades?'var(--lime)':'#fff'}">${b.realTrades}</b><span>real-money trades${b.live?' · LIVE FEED ON':''}</span></div>`;
+  const fams=Object.entries(b.families||{}).filter(([k])=>k!=='root').sort((x,y)=>y[1].born-x[1].born); const mx=Math.max(...fams.map(f=>f[1].born),1);
+  $('brainfam').innerHTML=fams.map(([k,v])=>`<div class="fam"><span>${k.replace(/_/g,' ')}</span><div class="bar"><i style="width:${v.born/mx*100}%"></i><em style="width:${v.alive/mx*100}%"></em></div><b>${v.alive}/${v.born}</b></div>`).join('');
+  const rf=b.refresh||{};
+  $('brainnote').innerHTML=`Every recorded decision (${n(b.integrity&&b.integrity.records)} records) replays and matches its hash chain: ${ok?'<b style="color:var(--lime)">nothing edited after the fact</b>':'<b style="color:var(--coral)">mismatch</b>'}. Brain data is <b style="color:#fff">${age==null?'?':age+'h'} old</b>${rf.last_run_result==='failed'?` (last nightly refresh failed)`:''}. Source: AlphaMorph Brain Lab public API.`;
+  const P=b.paper;
+  if(P){
+    $('brainpaper').innerHTML=`<div><b style="color:var(--coral)">${P.brain.avgPct}%</b><span>brain: avg paper trade (${P.brain.n} trades, ${P.brain.wins} wins)</span></div><div><b style="color:var(--coral)">${P.baseline.avgPct}%</b><span>simple baseline: avg (${P.baseline.n} trades, ${P.baseline.wins} wins)</span></div><div><b style="color:#fff">${(P.baseline.n/Math.max(P.brain.n,1)).toFixed(1)}× fewer</b><span>trades than the baseline: its real skill so far is sitting out</span></div><div><b>${n(b.vetoed)}</b><span>trades vetoed by its threat / risk alarms</span></div>`;
+    $('braintable').innerHTML='<table class="dt"><tr><td style="color:var(--mut);font-size:11px">LIVE VARIANT</td><td style="color:var(--mut);font-size:11px">PAPER TRADES</td><td style="color:var(--mut);font-size:11px">AVG RESULT</td></tr>'+b.alive.map(a=>{const q=P.alive[a.id]||{n:0,avgPct:0};return `<tr class="${a.id==='c0'?'rh':''}"><td>${a.id} · ${a.family==='root'?'original':a.family.replace(/_/g,' ')}</td><td>${q.n}</td><td style="color:${q.avgPct>=0?'var(--lime)':'var(--coral)'}">${q.avgPct}%</td></tr>`;}).join('')+'</table>';
+  }
+  $('brainfeed').innerHTML=(b.latest||[]).map(x=>`<div class="feed"><span style="color:var(--mut)">${new Date(x.t*1000).toLocaleDateString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric'}).toUpperCase()}</span><span class="a ${x.action==='enter'?'en':'ab'}">${x.action==='enter'?'TRADE':'SIT'}</span><span>${x.cand}: ${x.why}</span></div>`).join('');
+}
+
 function drawDex(x){
   if(!x||!x.series||!x.series.length){ if($('dexnote')) $('dexnote').textContent='DEX volume data unavailable right now.'; return; }
   const cols={'Robinhood Chain':'#B6FF4D','Ethereum':'#8FA3B8','Solana':'#9B7BFF','Base':'#2FD6E8','BSC':'#F4D35E'};
