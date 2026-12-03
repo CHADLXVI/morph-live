@@ -32,6 +32,15 @@ import { collect } from '../docs/lib/core.mjs';
     if ((nb.refresh && nb.refresh.consecutive_failures >= 2) && !(pb.refresh && pb.refresh.consecutive_failures >= 2)) add('STALE', `Brain Lab refresh failing (${nb.refresh.consecutive_failures} in a row)`);
   }
   data.brainAlerts = alerts.slice(-40);
+  // daily brain history (one row per UTC day, latest value wins) for long-run tracking
+  if (nb) {
+    const hp = path.join(path.dirname(lp), 'brain-history.json');
+    let hist = []; try { hist = JSON.parse(fs.readFileSync(hp, 'utf8')); } catch (e) {}
+    const day = now.slice(0, 10);
+    const row = { day, dataAsOf: nb.dataAsOf, decisions: nb.decisions, entered: nb.entered, vetoed: nb.vetoed, alive: (nb.alive || []).map((x) => x.id), variants: nb.variants, integrity: nb.integrity && nb.integrity.match, live: nb.live, realTrades: nb.realTrades, refreshFailures: nb.refresh && nb.refresh.consecutive_failures, paperBrain: nb.paper && nb.paper.brain, paperBaseline: nb.paper && nb.paper.baseline };
+    hist = hist.filter((r) => r.day !== day); hist.push(row);
+    fs.writeFileSync(hp, JSON.stringify(hist, null, 1));
+  }
   fs.writeFileSync(lp, JSON.stringify(data));
   const hp = path.join(dir, 'history.json');
   const hist = fs.existsSync(hp) ? JSON.parse(fs.readFileSync(hp, 'utf8')) : [];

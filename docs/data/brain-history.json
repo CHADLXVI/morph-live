@@ -1,0 +1,34 @@
+[
+ {
+  "day": "2026-12-03",
+  "dataAsOf": "2026-12-01T03:38:29.000Z",
+  "decisions": 189755,
+  "entered": 139,
+  "vetoed": 23466,
+  "alive": [
+   "c0",
+   "c58",
+   "c59",
+   "c60"
+  ],
+  "variants": {
+   "total": 61,
+   "alive": 4,
+   "retired": 57
+  },
+  "integrity": true,
+  "live": false,
+  "realTrades": 0,
+  "refreshFailures": 1,
+  "paperBrain": {
+   "n": 139,
+   "wins": 5,
+   "avgPct": -8.22
+  },
+  "paperBaseline": {
+   "n": 907,
+   "wins": 14,
+   "avgPct": -8.33
+  }
+ }
+]
