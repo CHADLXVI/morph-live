@@ -47,7 +47,8 @@ jobs:
             if [ "$round" -lt 5 ]; then sleep 3300; fi
           done
       - name: Restart the loop
-        if: always()
+        # restart after success or failure, but not when the run was cancelled on purpose
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST repos/${{ github.repository }}/actions/workflows/update.yml/dispatches -f ref=main
