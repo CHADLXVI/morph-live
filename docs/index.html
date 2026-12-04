@@ -573,6 +573,9 @@ function autoLevels(c){
   for(let i=2;i<win.length-2;i++){const n=win.slice(i-2,i+3);
     if(win[i][2]>=Math.max(...n.map(x=>x[2]))) piv.push({v:win[i][2],t:win[i][0]});
     if(win[i][3]<=Math.min(...n.map(x=>x[3]))) piv.push({v:win[i][3],t:win[i][0]});}
+  // the newest candles can't be confirmed swing points yet, so the last 24h high and low count as levels too
+  const r6=win.slice(-6); const rh=r6.reduce((b,x)=>x[2]>b[2]?x:b), rl=r6.reduce((b,x)=>x[3]<b[3]?x:b);
+  piv.push({v:rh[2],t:rh[0]},{v:rl[3],t:rl[0]});
   piv.sort((a,b)=>a.v-b.v); const cl=[];
   for(const p of piv){const g=cl[cl.length-1]; if(g&&p.v<=g.lo*1.05){g.pts.push(p);g.v=g.pts.reduce((s,x)=>s+x.v,0)/g.pts.length;g.t=Math.max(g.t,p.t);} else cl.push({lo:p.v,v:p.v,t:p.t,pts:[p]});}
   cl.forEach(g=>g.n=g.pts.length);
