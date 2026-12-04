@@ -475,7 +475,8 @@ function render(d,hist){
 
   // holder growth: one point per PT day (first reading of the day), plus now
   const pts=[...hist.filter(r=>r.real!=null)];
-  if(H) pts.push({t:d.generatedAt,real:H.real,holders:H.holders});
+  // date the holder reading by when it was actually taken, so an old snapshot never shows up as today
+  if(H) pts.push({t:(d.asOf&&d.asOf.holders)||d.generatedAt,real:H.real,holders:H.holders});
   const byDay=new Map(); for(const r of pts){const k=ptDate(r.t); if(!byDay.has(k)) byDay.set(k,r);}
   const days=[...byDay.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
   const last=pts[pts.length-1];
