@@ -230,7 +230,7 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
  <div class="two wide">
   <div class="box chartbox" style="--c:var(--mint)">
    <div class="lab" style="margin:4px 6px">▼ $MORPH since launch · 4h candles · log scale · market cap in $K · <span id="chartstamp" style="color:var(--lime)"></span></div>
-   <div class="legend"><span><i style="background:var(--mint)"></i>4H CANDLES</span><span><i style="background:var(--yel)"></i>REAL HOLDERS, DAILY</span><span><i style="background:var(--uv)"></i>FIB RETRACE OF THE RUN TO THE HIGH</span><span><i style="background:var(--coral)"></i>RESISTANCE</span><span><i style="background:var(--org)"></i>REJECTION</span><span><i style="background:var(--lime)"></i>SUPPORT</span></div>
+   <div class="legend"><span><i style="background:var(--mint)"></i>4H CANDLES</span><span><i style="background:var(--yel)"></i>REAL HOLDERS, DAILY</span><span><i style="background:var(--uv)"></i>FIB RETRACE OF THE RUN TO THE HIGH</span><span><i style="background:var(--coral)"></i>RESISTANCE</span><span><i style="background:var(--org)"></i>NEXT LEVEL</span><span><i style="background:var(--lime)"></i>SUPPORT</span></div>
    <svg id="chart" viewBox="0 0 1000 470" preserveAspectRatio="xMidYMid meet"></svg>
   </div>
   <div class="box" style="--c:var(--coral)">
@@ -377,11 +377,15 @@ async function load(){
   setInterval(()=>{liveMarket().then(async m=>{d.market=m;d.health=liveHealth(m);d.marketLiveAt=new Date().toISOString();render(d,h);
       try{d.pressure=await livePressure(m);render(d,h);}catch(e){}}).catch(()=>{});
     pullCandles(false);},5*60e3);
+  // Slower sources refresh every 30 minutes while the page stays open.
+  setInterval(()=>{liveHey().then(x=>{if(x&&x.rank){d.hey=x;render(d,h);}}).catch(()=>{});
+    liveDex().then(x=>{if(x&&x.series&&x.series.length){d.dex=x;render(d,h);}}).catch(()=>{});
+    liveBrain({light:true}).then(x=>{if(x){d.brain={...(d.brain||{}),...x};render(d,h);}}).catch(()=>{});},30*60e3);
   // If the server snapshot of on-chain data is missing or older than 9 hours,
   // refresh it right here in the visitor's browser from Blockscout's public API.
   const age=k=>d.asOf&&d.asOf[k]?Date.now()-Date.parse(d.asOf[k]):Infinity;
   const force=new URLSearchParams(location.search).has('live');
-  if(force||age('holders')>9*3600e3||age('chain')>9*3600e3||!d.holders||!d.chain||!d.holders.top3){
+  if(force||age('holders')>2*3600e3||age('chain')>2*3600e3||!d.holders||!d.chain||!d.holders.top3){
     const refresh=async(retry)=>{
       d.refreshing=true; render(d,h);
       $('live').textContent='Refreshing holder, treasury and staking numbers live from the block explorer…';
@@ -396,6 +400,8 @@ async function load(){
         if(retry) setTimeout(()=>refresh(false),60e3); }
     };
     await refresh(true);
+    // Holders, team and treasury: re-pulled live every hour while the page stays open.
+    setInterval(()=>refresh(false),60*60e3);
   }
 }
 
@@ -559,6 +565,34 @@ function drawDex(x){
   $('dexnote').innerHTML=`${up?`Robinhood Chain is <b style="color:#fff">taking share</b>: all five chains together traded ${x.allCh7d<0?'less':'more'} this week (${x.allCh7d>0?'+':''}${x.allCh7d.toFixed(0)}%), and Robinhood ${rh.ch7d>=x.allCh7d?'held up better':'kept pace'} (${rh.ch7d>0?'+':''}${rh.ch7d.toFixed(0)}%).`:`Robinhood Chain is <b style="color:#fff">losing share</b> this week versus the big 4.`} All DEX trading on each chain, not just $MORPH. Source: DefiLlama · ${pt(x.at)}.`;
 }
 
+// Chart levels are worked out from the live 4h candles every time the chart redraws (every 5 minutes),
+// so they can never go stale: swing highs/lows from the last 10 days, grouped when within 5% of each other.
+function autoLevels(c){
+  const fmt=v=>'$'+Math.round(v)+'K', dd=t=>new Date(t*1000).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric'}).toUpperCase();
+  const now=c[c.length-1][4], win=c.slice(-60), piv=[];
+  for(let i=2;i<win.length-2;i++){const n=win.slice(i-2,i+3);
+    if(win[i][2]>=Math.max(...n.map(x=>x[2]))) piv.push({v:win[i][2],t:win[i][0]});
+    if(win[i][3]<=Math.min(...n.map(x=>x[3]))) piv.push({v:win[i][3],t:win[i][0]});}
+  piv.sort((a,b)=>a.v-b.v); const cl=[];
+  for(const p of piv){const g=cl[cl.length-1]; if(g&&p.v<=g.lo*1.05){g.pts.push(p);g.v=g.pts.reduce((s,x)=>s+x.v,0)/g.pts.length;g.t=Math.max(g.t,p.t);} else cl.push({lo:p.v,v:p.v,t:p.t,pts:[p]});}
+  cl.forEach(g=>g.n=g.pts.length);
+  const above=cl.filter(g=>g.v>now*1.02).sort((a,b)=>a.v-b.v), below=cl.filter(g=>g.v<now*0.98).sort((a,b)=>b.v-a.v);
+  const hi10=Math.max(...win.map(x=>x[2])), lo10=Math.min(...win.map(x=>x[3]));
+  const res=above[0]||{v:hi10,n:1,t:win[0][0]}, nxt=above[1], sup=below[0]||{v:lo10,n:1,t:win[0][0]}, flo=below[1];
+  const lines=[{v:res.v,label:'RESISTANCE '+fmt(res.v),color:'#FF5A4E'},{v:sup.v,label:'SUPPORT '+fmt(sup.v),color:'#B6FF4D'}];
+  if(nxt) lines.push({v:nxt.v,label:'NEXT '+fmt(nxt.v),color:'#FFAE72',dash:true});
+  if(flo) lines.push({v:flo.v,label:'FLOOR '+fmt(flo.v),color:'#FFAE72',dash:true});
+  const d24=c.slice(-6), p24=c.slice(-12,-6), ch=(now/d24[0][1]-1)*100;
+  const v24=d24.reduce((s,x)=>s+x[5],0), vp=p24.reduce((s,x)=>s+x[5],0);
+  const lows=win.slice(-18), hl=Math.min(...lows.slice(-6).map(x=>x[3]))>Math.min(...lows.slice(0,12).map(x=>x[3]));
+  const text=[
+    `<b>Last 24h:</b> ${ch>=0?'+':''}${ch.toFixed(0)}%. ${hl?'Higher lows than the 2 days before: buyers stepping in earlier.':'Making lower lows than the 2 days before: sellers still in control.'}`,
+    `<b>Resistance ${fmt(res.v)}:</b> price turned here ${res.n>1?res.n+' times':'once'} in 10 days, last ${dd(res.t)}. A 4h close above it opens ${nxt?fmt(nxt.v):'the 10-day high'}.`,
+    `<b>Support ${fmt(sup.v)}:</b> price turned here ${sup.n>1?sup.n+' times':'once'} in 10 days, last ${dd(sup.t)}. A 4h close below it ${flo?'targets '+fmt(flo.v):'breaks the 10-day range'}.`,
+    `<b>Volume:</b> last 24h ${vp?((v24/vp-1)*100>=0?'+':'')+((v24/vp-1)*100).toFixed(0)+'% vs the 24h before':'n/a'}. Levels recalculate automatically from the live candles.`];
+  return {lines,text};
+}
+
 function drawChart(c,days,last){
   const svg=$('chart'); if(!c.length){svg.innerHTML='<text x="20" y="40" fill="#7E8C99">Chart data unavailable at last update.</text>';return;}
   const W=1000,Hh=470,L=58,R=86,T=26,B=40, cw=(W-L-R)/c.length;
@@ -580,7 +614,7 @@ function drawChart(c,days,last){
   for(const f of [0.382,0.5,0.618]){const v=ath-(ath-swLo)*f; s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#9B7BFF" stroke-dasharray="5 5" stroke-opacity=".55"/><text x="${L+6}" y="${Y(v)-5}" fill="#9B7BFF" font-size="10">FIB ${f} · $${Math.round(v)}K</text>`;}
   // 7-day range
   const w7=c.slice(-42), h7=Math.max(...w7.map(x=>x[2])), l7=Math.min(...w7.map(x=>x[3]));
-  const lvls=(LV&&LV.levels)||[];
+  const AL=autoLevels(c); const lvls=AL.lines;
   // level lines across the chart; labels stacked in the empty area left of the run so they never overlap
   const lab=[...lvls].sort((p,q)=>q.v-p.v).map(l=>({l,y:Y(l.v)}));
   let ly=-1e9; for(const o of lab){o.ty=Math.max(o.y-4,ly+14); ly=o.ty;}
@@ -606,7 +640,7 @@ function drawChart(c,days,last){
   // levels panel
   const fib=f=>Math.round(ath-(ath-swLo)*f);
   $('levels').innerHTML=[
-    ...((LV&&LV.text)||[]).map(t=>['y',t]),
+    ...AL.text.map(t=>['y',t]),
     ['y',`<b>Now $${Math.round(now)}K.</b> 7-day low/high $${Math.round(l7)}K / $${Math.round(h7)}K.`],
     ['y',`<b>All-time high:</b> $${Math.round(ath)}K. Now ${((now/ath-1)*100).toFixed(0)}% from it.`],
     ['y',`<b>Fib retrace of the $${Math.round(swLo)}K → $${Math.round(ath)}K run:</b> 0.382 = $${fib(.382)}K · 0.5 = $${fib(.5)}K · 0.618 = $${fib(.618)}K.`],

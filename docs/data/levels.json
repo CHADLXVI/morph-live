@@ -1,13 +1,3 @@
 {
-  "note": "Hand-set chart levels. Edit and push to change them. Values are market cap in $K.",
-  "levels": [
-    {"v": 266, "label": "RESISTANCE $266K (OLD RANGE LOW)", "color": "#FF5A4E", "pos": "above"},
-    {"v": 230, "label": "REJECTED $230K", "color": "#FFAE72", "pos": "below", "dash": true},
-    {"v": 183, "label": "SUPPORT $176K–$193K", "color": "#B6FF4D", "pos": "below"}
-  ],
-  "text": [
-    "<b>Holding the $200K area:</b> since the Nov 30 drop, dips to $176K–$193K have been bought every time (Nov 30 12 PM, 1 PM, 4 PM; Dec 1 4 AM, 5 AM, 6 AM).",
-    "<b>$266K is now the ceiling:</b> the old range low. Overnight (Dec 1, 2 AM PT) price spiked to $266K, got rejected there, and gave it back. A 4h close above $266K would change the picture.",
-    "<b>Breaks down</b> on 4h closes under $176K; next floor is the ~$135K base from Nov 20–22."
-  ]
+ "note": "No longer used: chart levels are now calculated automatically in the page from the live 4h candles."
 }

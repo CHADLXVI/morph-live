@@ -24,7 +24,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const IS_NODE = typeof process !== 'undefined' && !!(process.versions && process.versions.node);
 const HEADERS = IS_NODE ? { accept: 'application/json', 'user-agent': 'morph-watch-collector (+https://github.com/CHADLXVI/morph-live)' } : {};
 const BS_KEY = (IS_NODE && process.env.BLOCKSCOUT_API_KEY) || '';
-const withKey = (url) => (BS_KEY && url.includes('blockscout.com') ? url + (url.includes('?') ? '&' : '?') + 'apikey=' + encodeURIComponent(BS_KEY) : url);
+// With a key, server-side calls go through Blockscout's keyed API host (the public explorer host
+// sits behind a bot check that blocks GitHub's servers). Browsers keep using the public host.
+const PRO = { 'robinhoodchain.blockscout.com/api/v2': 'api.blockscout.com/4663/api/v2', 'eth.blockscout.com/api/v2': 'api.blockscout.com/1/api/v2' };
+const withKey = (url) => {
+  if (!BS_KEY || !url.includes('blockscout.com')) return url;
+  for (const [a, b] of Object.entries(PRO)) if (url.includes(a)) url = url.replace(a, b);
+  return url + (url.includes('?') ? '&' : '?') + 'apikey=' + encodeURIComponent(BS_KEY);
+};
 
 async function getJson(url, tries = 6) {
   let last;

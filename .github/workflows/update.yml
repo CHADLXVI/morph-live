@@ -1,13 +1,16 @@
 name: Update MORPH Watch data
 
+# GitHub skips most scheduled runs on small repos (it fired about twice a day),
+# so each run now collects once an hour for about 5 hours and then restarts itself.
+# The hourly schedule stays as a backup in case the chain ever breaks.
 on:
   schedule:
-    # hourly (UTC): GitHub often skips scheduled runs, so more slots = more updates; minute 17 avoids the top-of-hour queue
     - cron: '17 * * * *'
   workflow_dispatch: {}
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: morph-watch-update
@@ -16,29 +19,35 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Collect data
+      - name: Collect every hour (5 rounds)
         env:
           BLOCKSCOUT_API_KEY: ${{ secrets.BLOCKSCOUT_API_KEY }}
-        run: node scripts/collect.mjs
-      - name: Write snapshot numbers into the page
-        run: node scripts/stamp.mjs
-      - name: Commit updated data
         run: |
           git config user.name "morph-watch-bot"
           git config user.email "morph-watch-bot@users.noreply.github.com"
-          git add docs/data docs/index.html
-          if git diff --staged --quiet; then
-            echo "No changes"
-          else
-            git commit -m "data: update $(date -u +%Y-%m-%dT%H:%MZ)"
-            for i in 1 2 3; do
-              git pull --rebase -X theirs origin main && git push && break
-              sleep 5
-            done
-          fi
+          for round in 1 2 3 4 5; do
+            echo "== round $round $(date -u +%H:%MZ)"
+            git pull --rebase -X theirs origin main || true
+            node scripts/collect.mjs || echo "collect failed, keeping last snapshot"
+            node scripts/stamp.mjs || true
+            git add docs/data docs/index.html
+            if ! git diff --staged --quiet; then
+              git commit -m "data: update $(date -u +%Y-%m-%dT%H:%MZ)"
+              for i in 1 2 3; do
+                git pull --rebase -X theirs origin main && git push && break
+                sleep 5
+              done
+            fi
+            if [ "$round" -lt 5 ]; then sleep 3300; fi
+          done
+      - name: Restart the loop
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/actions/workflows/update.yml/dispatches -f ref=main
