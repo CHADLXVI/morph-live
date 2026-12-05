@@ -65,10 +65,10 @@
  },
  {
   "day": "2026-12-05",
-  "dataAsOf": "2026-12-04T03:16:15.000Z",
-  "decisions": 206459,
+  "dataAsOf": "2026-12-05T03:17:16.000Z",
+  "decisions": 211691,
   "entered": 139,
-  "vetoed": 25190,
+  "vetoed": 25814,
   "alive": [
    "c0",
    "c58",
