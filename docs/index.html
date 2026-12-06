@@ -96,6 +96,15 @@ h2 b{color:var(--txt)}
 .bars span{font-size:10px;color:var(--mut);margin-top:5px;letter-spacing:1px}
 .foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;font-size:11px;color:var(--dim);letter-spacing:1.2px;margin-top:22px;line-height:1.7}
 .err{color:var(--yel);font-size:12px;margin-top:8px}
+.clockrow{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px 24px;margin-top:14px}
+.clockrow .clock{margin-top:0;flex:1 1 auto;min-width:0}
+.snap{flex:0 0 auto;max-width:420px;margin-left:auto;text-align:right;border:1px solid rgba(155,123,255,.45);padding:6px 12px;background:rgba(155,123,255,.06)}
+.snap .sl{font-size:10px;letter-spacing:2px;color:var(--mut)}
+.snap .sb{font-size:24px;font-weight:800;letter-spacing:1px;color:var(--uv);line-height:1.15}
+.snap .sb.part{color:var(--yel)}
+.snap .ss{font-size:11.5px;color:var(--mut);letter-spacing:.5px}
+.snap .ss b{color:var(--yel);font-weight:700}
+@media (max-width:900px){.clockrow{flex-wrap:wrap}.snap{margin-left:0;text-align:left;max-width:none;width:100%}.snap .sb{font-size:20px}}
 .clock{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:14px}
 .clock .ago{font-size:26px;font-weight:800;color:var(--cy);letter-spacing:1px}
 .clock .ago.old{color:var(--yel)}
@@ -215,7 +224,7 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
   <div><span class="word">MORPH <b>WATCH</b><i>/ $MORPH</i></span><span class="tag">INDEPENDENT HOLDER DASHBOARD</span></div>
   <div class="chips" id="chips"></div>
  </div>
- <div class="clock" id="clock"><!--SNAP-CLOCK--><span class="ago">UPDATED DEC 6, 8:13 AM PT</span><span>snapshot · live numbers load when the page opens</span><!--/SNAP-CLOCK--></div>
+ <div class="clockrow"><div class="clock" id="clock"><!--SNAP-CLOCK--><span class="ago">UPDATED DEC 6, 4:13 PM UTC</span><span>snapshot · live numbers load when the page opens</span><!--/SNAP-CLOCK--></div><div class="snap" id="snap"><!--SNAP-PANEL--><div class="sl">SERVER SNAPSHOT · EVERY SECTION</div><div class="sb part">PARTIAL</div><div class="ss">Dec 6, 4:13 PM UTC · <b>holders from NOV 30 · treasury from NOV 30</b></div><!--/SNAP-PANEL--></div></div>
  <div class="ticker" id="ticker"><!--SNAP-TICKER--><div><span>MARKET CAP</span><b>$313.3K</b><span class="dn">-8.2% 24H</span></div><div><span>LIQUIDITY</span><b>$39.4K</b><span>12.6% OF CAP</span></div><div><span>24H VOLUME</span><b>$26.4K</b><span>150 B · 131 S</span></div><!--/SNAP-TICKER--></div>
  <div class="paper"><b>PAPER ONLY:</b> no real-money trades yet.</div>
  <div id="err" class="err"></div>
@@ -326,7 +335,7 @@ fetch('https://api.dexscreener.com/latest/dex/tokens/0x6dbe95076584f869dd09a4413
  var t=document.getElementById('ticker'); if(!t||t.dataset.full)return; var b=t.querySelectorAll('b'); var c=(p.priceChange&&p.priceChange.h24)||0;
  b[0].textContent=k(p.marketCap||p.fdv); b[1].textContent=k(p.liquidity.usd); b[2].textContent=k(p.volume.h24);
  var sp=t.querySelectorAll('div > span:last-child'); sp[0].textContent=(c>=0?'+':'')+c.toFixed(1)+'% 24H'; sp[0].className=c>=0?'up':'dn';
- document.getElementById('clock').innerHTML='<span class="ago live">● LIVE · '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'})+' PT</span>';
+ document.getElementById('clock').innerHTML='<span class="ago live">● LIVE · '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'UTC'})+' UTC</span>';
 }).catch(function(){});})();
 </script>
 <script type="module">
@@ -336,9 +345,9 @@ const fmtK=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K
 const fmtM=v=>(Math.abs(v)>=1e6?(v/1e6).toFixed(Math.abs(v)>=1e7?1:2)+'M':Math.abs(v)>=1e3?(v/1e3).toFixed(0)+'K':Math.round(v)+'');
 const pct=(v,d=1)=>(v>0?'+':'')+v.toFixed(d)+'%';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const pt=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT';
-const day=t=>new Date(t).toLocaleDateString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric'}).toUpperCase();
-const ptDate=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
+const pt=t=>new Date(t).toLocaleString('en-US',{timeZone:'UTC',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' UTC';
+const day=t=>new Date(t).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'}).toUpperCase();
+const ptDate=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'UTC'});
 let LV=null,CK=null,NAMES={};
 // "Since your last visit": kept only in this visitor's own browser (localStorage), never sent anywhere.
 // A visit counts as new after 30 minutes away, so a quick reload doesn't wipe the comparison.
@@ -352,6 +361,15 @@ const vdate=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',h
 function lastVisit(kind,html){const key=kind==='ck'?'certik':kind;return PREV&&PREV[key]?`<div class="lv ${kind}">Your last visit · ${vdate(PREV.at)}: ${html}</div>`:`<div class="lv ${kind}">First visit on this device. Changes since today will show here next time.</div>`;}
 const delta=(now,was,lowerIsBetter,fmt=v=>v)=>{const d=lowerIsBetter?was-now:now-was; if(Math.abs(d)<1e-9) return '<span class="same">no change</span>'; return `<span class="${d>0?'gain':'loss'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d))}</span>`;};
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(t))/6e4));return m<60?m+'M':Math.floor(m/60)+'H '+(m%60)+'M';};
+let SNAP0=null;
+const SNAPNAMES={candles:'chart',holders:'holders',chain:'treasury',hey:'builder rank',changelog:'changelog',certik:'CertiK',dex:'DEX share',brain:'Brain Lab'};
+function agoTxt(ms){const m=Math.max(0,Math.round(ms/6e4));return m<60?m+'M':m<2880?Math.floor(m/60)+'H '+(m%60)+'M':Math.floor(m/1440)+'D';}
+function snapPanel(){const el=document.getElementById('snap'); if(!el||!SNAP0) return;
+  const g=Date.parse(SNAP0.generatedAt), now=Date.now();
+  const stale=Object.entries(SNAP0.asOf).filter(([k,v])=>v&&Math.abs(Date.parse(v)-g)>5*60e3).map(([k,v])=>[SNAPNAMES[k]||k,now-Date.parse(v)]);
+  const nx=g+3600e3, nxt=nx>now?'next in ~'+agoTxt(nx-now):'next one is late ('+agoTxt(now-nx)+')';
+  const full=!stale.length;
+  el.innerHTML=`<div class="sl">SERVER SNAPSHOT · EVERY SECTION</div><div class="sb ${full?'':'part'}">${full?'COMPLETE':'PARTIAL'} · ${agoTxt(now-g)} AGO</div><div class="ss">${new Date(g).toLocaleString('en-US',{timeZone:'UTC',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})} UTC · ${nxt}</div>${full?'':'<div class="ss"><b>'+stale.map(([n,a])=>n+' '+agoTxt(a)+' old').join(' · ')+'</b></div>'}`;}
 function clock(d){const full=d.liveAt||d.generatedAt, old=Date.now()-Date.parse(full)>9*3600e3;
   const nx=Date.parse(d.generatedAt)+3600e3; const next=nx>Date.now()?'next server snapshot ≈ '+pt(nx).replace(/^\w+ \d+, /,''):'server snapshot '+ago(d.generatedAt).toLowerCase()+' old (prices, chart and holders refresh live here)';
   if(d.marketLiveAt) $('clock').innerHTML=`<span class="ago live">● LIVE · ${pt(d.marketLiveAt).replace(/^\w+ \d+, /,'').toUpperCase()}</span><span>prices pulled just now · ${d.refreshing?'<b style="color:var(--yel)">holder data updating now (about 30 sec)…</b>':'holder data '+ago((d.asOf&&d.asOf.holders)||full).toLowerCase()+' old'} · ${next}</span>`;
@@ -361,7 +379,7 @@ const tone={green:'var(--lime)',amber:'var(--yel)',red:'var(--coral)'};
 async function load(){
   const bust='?v='+Date.now();
   const [d,h,lv,ck,nm]=await Promise.all([fetch('data/latest.json'+bust).then(r=>r.json()),fetch('data/history.json'+bust).then(r=>r.json()).catch(()=>[]),fetch('data/levels.json'+bust).then(r=>r.json()).catch(()=>null),fetch('data/certik.json'+bust).then(r=>r.json()).catch(()=>null),fetch('data/names.json'+bust).then(r=>r.json()).catch(()=>({}))]);
-  LV=lv; CK=ck; NAMES=(nm&&nm.names)||{}; render(d,h); setInterval(()=>clock(d),60e3);
+  SNAP0={generatedAt:d.generatedAt,asOf:{...(d.asOf||{})}}; LV=lv; CK=ck; NAMES=(nm&&nm.names)||{}; render(d,h); snapPanel(); setInterval(()=>{clock(d);snapPanel();},60e3);
   // Market numbers are cheap to fetch, so always pull them live for the ticker.
   liveMarket().then(async m=>{d.market=m;d.health=liveHealth(m);d.marketLiveAt=new Date().toISOString();render(d,h);
     try{d.pressure=await livePressure(m);render(d,h);}catch(e){}}).catch(()=>{});
@@ -537,7 +555,7 @@ function drawBrain(b){
     $('brainpaper').innerHTML=`<div><b style="color:var(--coral)">${P.brain.avgPct}%</b><span>brain: avg paper trade (${P.brain.n} trades, ${P.brain.wins} wins)</span></div><div><b style="color:var(--coral)">${P.baseline.avgPct}%</b><span>simple baseline: avg (${P.baseline.n} trades, ${P.baseline.wins} wins)</span></div><div><b style="color:#fff">${(P.baseline.n/Math.max(P.brain.n,1)).toFixed(1)}× fewer</b><span>trades than the baseline: its real skill so far is sitting out</span></div><div><b>${n(b.vetoed)}</b><span>trades vetoed by its threat / risk alarms</span></div>`;
     $('braintable').innerHTML='<table class="dt"><tr><td style="color:var(--mut);font-size:11px">LIVE VARIANT</td><td style="color:var(--mut);font-size:11px">PAPER TRADES</td><td style="color:var(--mut);font-size:11px">AVG RESULT</td></tr>'+b.alive.map(a=>{const q=P.alive[a.id]||{n:0,avgPct:0};return `<tr class="${a.id==='c0'?'rh':''}"><td>${a.id} · ${a.family==='root'?'original':a.family.replace(/_/g,' ')}</td><td>${q.n}</td><td style="color:${q.avgPct>=0?'var(--lime)':'var(--coral)'}">${q.avgPct}%</td></tr>`;}).join('')+'</table>';
   }
-  $('brainfeed').innerHTML=(b.latest||[]).map(x=>`<div class="feed"><span style="color:var(--mut)">${new Date(x.t*1000).toLocaleDateString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric'}).toUpperCase()}</span><span class="a ${x.action==='enter'?'en':'ab'}">${x.action==='enter'?'TRADE':'SIT'}</span><span>${x.cand}: ${x.why}</span></div>`).join('');
+  $('brainfeed').innerHTML=(b.latest||[]).map(x=>`<div class="feed"><span style="color:var(--mut)">${new Date(x.t*1000).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'}).toUpperCase()}</span><span class="a ${x.action==='enter'?'en':'ab'}">${x.action==='enter'?'TRADE':'SIT'}</span><span>${x.cand}: ${x.why}</span></div>`).join('');
 }
 
 function drawDex(x){
@@ -569,7 +587,7 @@ function drawDex(x){
 // Chart levels are worked out from the live 4h candles every time the chart redraws (every 5 minutes),
 // so they can never go stale: swing highs/lows from the last 10 days, grouped when within 5% of each other.
 function autoLevels(c){
-  const fmt=v=>'$'+Math.round(v)+'K', dd=t=>new Date(t*1000).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric'}).toUpperCase();
+  const fmt=v=>'$'+Math.round(v)+'K', dd=t=>new Date(t*1000).toLocaleString('en-US',{timeZone:'UTC',month:'short',day:'numeric',hour:'numeric'}).toUpperCase();
   const now=c[c.length-1][4], win=c.slice(-60), piv=[];
   for(let i=2;i<win.length-2;i++){const n=win.slice(i-2,i+3);
     if(win[i][2]>=Math.max(...n.map(x=>x[2]))) piv.push({v:win[i][2],t:win[i][0]});
@@ -610,7 +628,7 @@ function drawChart(c,days,last){
   for(const v of ticks) s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1C2630"/><text x="${L-8}" y="${Y(v)+4}" fill="#4A5763" font-size="11" text-anchor="end">$${v>=1000?(v/1000)+'M':v+'K'}</text>`;
   // dates
   let lastDay='';
-  c.forEach((x,i)=>{const dd=new Date(x[0]*1000);const k=dd.toLocaleDateString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric'}).toUpperCase();if(k!==lastDay&&dd.getUTCHours()<4){lastDay=k; if(i%2===0||c.length<60) s+=`<text x="${X(i)}" y="${Hh-14}" fill="#4A5763" font-size="10" text-anchor="middle">${k}</text>`;}});
+  c.forEach((x,i)=>{const dd=new Date(x[0]*1000);const k=dd.toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'}).toUpperCase();if(k!==lastDay&&dd.getUTCHours()<4){lastDay=k; if(i%2===0||c.length<60) s+=`<text x="${X(i)}" y="${Hh-14}" fill="#4A5763" font-size="10" text-anchor="middle">${k}</text>`;}});
   // fib of run: swing low before the all-time high (after the first day) to the ATH
   const athI=c.reduce((b,x,i)=>x[2]>c[b][2]?i:b,0); const start=Math.min(6,athI);
   let swI=start; for(let i=start;i<=athI;i++) if(c[i][3]<c[swI][3]) swI=i;
