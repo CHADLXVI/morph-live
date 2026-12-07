@@ -519,6 +519,8 @@ function render(d,hist){
   if(H){const okL=H.balances.launcher>=B.launcherMorph-1, okF=H.balances.funded>=B.fundedMorph-1;
     rows.push([okL&&okF,okL&&okF?'<b>No team MORPH sold.</b> Launcher and the team-funded wallet hold what they held.':`<b>Team wallet balance changed.</b> Launcher ${fmtM(H.balances.launcher)}, funded wallet ${fmtM(H.balances.funded)} MORPH.`]);}
   if(C){rows.push([true,`<b>${fmtK(C.treasury.total)} treasury</b> in a 2-of-2 multisig: ${fmtK(C.treasury.usdgRobinhood)} USDG on Robinhood Chain, ${fmtK(C.treasury.usdcEthereum||0)} USDC on Ethereum.`]);
+    {const O=C.treasury.outflows;if(O&&O.last){const sh=a=>a?a.slice(0,6)+'…'+a.slice(-4):'?';const recent=(Date.now()-Date.parse(O.last.ts))<7*864e5;
+      rows.push([!recent,`<b>Last treasury outflow:</b> ${fmtK(O.last.amount)} ${O.last.asset} on ${O.last.chain}, ${day(O.last.ts)}, to ${sh(O.last.to)}.${O.out7d>0?` ${fmtK(O.out7d)} out in the last 7 days.`:''} Stablecoins only, not MORPH.`]);}}
     rows.push([true,`<b>${C.fees.claimedEth.toFixed(2)} ETH</b> in creator fees claimed since launch. Last claim ${pt(C.fees.lastClaim)}.`]);
     const stale=(Date.now()-Date.parse(C.staking.lastPayout))/864e5;
     rows.push([stale<7,`<b>Staking fee share:</b> ${fmtM(C.staking.payoutTotal)} MORPH paid in ${C.staking.payouts} payouts. Last payout ${day(C.staking.lastPayout)}${stale>=3?` (${Math.floor(stale)} days ago)`:''}.`]);}

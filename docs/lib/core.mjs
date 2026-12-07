@@ -229,6 +229,23 @@ export async function teamTreasuryStaking() {
     safeUsdc = (Array.isArray(eb) ? eb : []).filter((x) => lc(x.token?.address_hash || x.token?.address) === CFG.ethUsdc).reduce((s, x) => s + Number(x.value) / 1e6, 0);
   } catch (e) { safeUsdc = null; }
 
+  // treasury outflows: real USDG (Robinhood) and real USDC (Ethereum) leaving the Safe
+  const outs = [];
+  const grabOut = async (base, token, asset, chain) => {
+    try {
+      const r = await getJson(`${base}/addresses/${CFG.safe}/token-transfers?token=${token}`);
+      for (const t of (r.items || [])) {
+        if (lc(t.from?.hash) !== CFG.safe || lc(t.token?.address_hash || t.token?.address) !== token) continue;
+        outs.push({ ts: t.timestamp, amount: Number(t.total?.value || 0) / 1e6, asset, chain, to: t.to?.hash || '' });
+      }
+    } catch (e) { /* keep going */ }
+  };
+  await grabOut(bs, CFG.usdg, 'USDG', 'Robinhood Chain');
+  await grabOut(CFG.ethBlockscout, CFG.ethUsdc, 'USDC', 'Ethereum');
+  outs.sort((a, b) => Date.parse(b.ts) - Date.parse(a.ts));
+  const wk = Date.now() - 7 * 864e5;
+  const outflows = { last: outs[0] || null, out7d: outs.filter((o) => Date.parse(o.ts) >= wk).reduce((s, o) => s + o.amount, 0), count: outs.length };
+
   const lt = await getJson(`${bs}/addresses/${CFG.launcher}/transactions`);
   const lastTeamTx = (lt.items || [])[0]?.timestamp || null;
 
@@ -250,7 +267,7 @@ export async function teamTreasuryStaking() {
 
   return {
     fees: { claimedEth: feesEth, claims: claims.length, lastClaim },
-    treasury: { usdgRobinhood: safeUsdg, usdcEthereum: safeUsdc, total: safeUsdg + (safeUsdc || 0) },
+    treasury: { usdgRobinhood: safeUsdg, usdcEthereum: safeUsdc, total: safeUsdg + (safeUsdc || 0), outflows },
     team: { lastLauncherTx: lastTeamTx },
     staking: { stakers, staked, payoutTotal, payouts: payouts.length, lastPayout },
   };
