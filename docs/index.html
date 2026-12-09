@@ -137,6 +137,7 @@ h2 b{color:var(--txt)}
 .whale .a{font-size:14px;color:#fff;font-weight:700}
 .whale .p{font-size:24px;font-weight:800;color:var(--lime);text-align:right;grid-row:span 2;align-self:center}
 .whale .m{font-size:12px;color:var(--mut)}
+.hsgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}@media(max-width:900px){.hsgrid{grid-template-columns:1fr}}.hsgrid .dt td:first-child{color:#E4E8EC}.hsbar{display:grid;grid-template-columns:minmax(120px,190px) 1fr 62px;gap:8px;align-items:center;font-size:12px;margin-top:8px;color:#B7C1CB}.hsbar .tr{height:10px;background:rgba(255,255,255,.04)}.hsbar .fl{height:100%;background:var(--c)}.hsbar b{text-align:right;color:#fff}.hsh{font-size:11px;letter-spacing:2px;color:var(--mut);margin-top:16px;font-weight:700}
 details.box summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
 details.box summary::-webkit-details-marker{display:none}
 details.box summary .tg{font-size:11px;color:var(--lime);letter-spacing:2px;font-weight:800}
@@ -260,6 +261,17 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
    <div class="box" style="--c:var(--pink)"><div class="lab">▼ Holders</div><div class="stats" id="stats"></div></div>
   </div>
   <div class="box fill" style="--c:var(--cy)"><div class="hhead"><div class="lab">▼ Market health</div><div class="badge" id="verdict"></div></div><div id="gauges" class="dc"></div><div class="lab" style="margin-top:22px">▼ Buy / sell pressure · by dollar size</div><div id="press" class="dc"></div></div>
+ </div>
+
+ <h2>▼ <b>HOLDER SCAN</b> · EVERY WALLET, REPLAYED FROM THE CHAIN</h2>
+ <div class="sub" id="hsmeta">Every MORPH transfer since launch, replayed. Staked MORPH counted back to its owner.</div>
+ <div class="hsgrid">
+  <details class="box" style="--c:var(--lime)" open><summary><span class="lab">▼ Holder counts</span><span class="tg">HIDE</span></summary><div id="hs-counts"></div></details>
+  <details class="box" style="--c:var(--cy)" open><summary><span class="lab">▼ Market cap statistics</span><span class="tg">HIDE</span></summary><div id="hs-mstats"></div></details>
+  <details class="box" style="--c:var(--pink)" open><summary><span class="lab">▼ Holder breakdown</span><span class="tg">HIDE</span></summary><div id="hs-break"></div></details>
+  <details class="box" style="--c:var(--org)" open><summary><span class="lab">▼ Holder trends</span><span class="tg">HIDE</span></summary><div id="hs-trends"></div></details>
+  <details class="box" style="--c:var(--uv)" open><summary><span class="lab">▼ Holder distribution</span><span class="tg">HIDE</span></summary><div id="hs-dist"></div></details>
+  <details class="box" style="--c:var(--yel)" open><summary><span class="lab">▼ Distribution statistics</span><span class="tg">HIDE</span></summary><div id="hs-dstats"></div></details>
  </div>
 
  <h2>▼ <b>CHAIN FLOW</b> · IS MONEY STILL COMING TO ROBINHOOD CHAIN?</h2>
@@ -669,6 +681,35 @@ function drawChart(c,days,last){
   ].map(([k,t])=>`<div><span class="y">›</span><span>${t}</span></div>`).join('');
 }
 load().catch(e=>{$('err').textContent='Could not load data: '+e.message;});
+</script>
+<script>
+(function(){
+const E=id=>document.getElementById(id);
+const f0=v=>v==null?'—':Math.round(v).toLocaleString('en-US');
+const sh=v=>{if(v==null)return '—';const a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(2)+'M':a>=1e4?(v/1e3).toFixed(1)+'K':f0(v)};
+const usd=v=>v==null?'—':'$'+sh(v);
+const pc=(v,d=1)=>v==null?'—':v.toFixed(d)+'%';
+const sg=v=>v==null?'—':(v>0?'+':'')+f0(v);
+const col=v=>v==null||v===0?'':v>0?'var(--lime)':'var(--coral)';
+const unit=(v,u)=>u==='usd'?usd(v):u==='usd_price'?'$'+(+v).toPrecision(3):u==='pct'?pc(v):u==='ratio'?(+v).toFixed(2):u==='days'?(+v).toFixed(1)+' days':u==='index'?f0(v):f0(v);
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const H=c=>'<tr>'+c.map(x=>'<td style="color:var(--mut);font-size:11px">'+x+'</td>').join('')+'</tr>';
+fetch('data/holderscan.json?t='+Date.now()).then(r=>r.json()).then(d=>{
+ const m=d.meta; E('hsmeta').textContent='Every MORPH transfer since launch replayed ('+f0(m.transfers_replayed)+' transfers) · staked MORPH counted back to its owner · updated '+m.generated_at.replace('T',' ').slice(0,16)+' UTC';
+ E('hs-counts').innerHTML='<table class="dt">'+H(['COUNT','WALLETS'])+d.holder_counts.map(r=>'<tr><td>'+esc(r.metric)+'</td><td>'+f0(r.value)+'</td></tr>').join('')+'</table><div class="hsh">HOLDERS BY VALUE</div><table class="dt">'+H(['WORTH','PEOPLE','ALL ADDRESSES'])+d.holder_tiers.map(r=>'<tr><td>'+esc(r.tier)+'</td><td>'+f0(r.people)+'</td><td>'+f0(r.all_holders)+'</td></tr>').join('')+'</table>';
+ E('hs-mstats').innerHTML='<table class="dt">'+d.market_stats.map(r=>'<tr><td>'+esc(r.metric)+'</td><td>'+unit(r.value,r.unit)+'</td></tr>').join('')+'</table>';
+ const bars=(rows)=>{const mx=Math.max(...rows.map(r=>r.pct_supply))||1;return rows.map(r=>'<div class="hsbar"><span>'+esc(r.group)+' · '+f0(r.wallets)+'</span><div class="tr"><div class="fl" style="width:'+(r.pct_supply/mx*100)+'%"></div></div><b>'+pc(r.pct_supply)+'</b></div>').join('')};
+ E('hs-break').innerHTML='<div class="hsh" style="margin-top:8px">BY SIZE · WALLETS · % OF SUPPLY</div>'+bars(d.by_size)+'<div class="hsh">BY TIME HELD</div>'+bars(d.by_age)+'<div class="note">Time held counts from when a wallet last went from zero to holding.</div>';
+ const hr=d.hourly, W=640,Hh=170,pl=36,pr=8,pt=8,pb=20, ys=Math.max(...hr.map(r=>r.holders))*1.05, x=i=>pl+i/(hr.length-1)*(W-pl-pr), y=v=>pt+(1-v/ys)*(Hh-pt-pb);
+ const line=(k,c)=>'<polyline fill="none" stroke="'+c+'" stroke-width="2" points="'+hr.map((r,i)=>r[k]==null?'':x(i).toFixed(1)+','+y(r[k]).toFixed(1)).filter(Boolean).join(' ')+'"/>';
+ let ticks='';for(let v=0;v<=ys;v+=Math.ceil(ys/4/100)*100)ticks+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="rgba(255,255,255,.06)"/><text x="'+(pl-4)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="10" fill="#7E8C99">'+v+'</text>';
+ const dl=i=>{const t=new Date(hr[i].time);return (t.getUTCMonth()+1)+'/'+t.getUTCDate()};
+ ticks+='<text x="'+pl+'" y="'+(Hh-4)+'" font-size="10" fill="#7E8C99">'+dl(0)+'</text><text x="'+(W-pr)+'" y="'+(Hh-4)+'" font-size="10" fill="#7E8C99" text-anchor="end">'+dl(hr.length-1)+'</text>';
+ E('hs-trends').innerHTML='<table class="dt">'+H(['WINDOW','ALL','PEOPLE','$100+','NEW','EXITED'])+d.trends.map(r=>'<tr><td>'+esc(r.window)+'</td><td style="color:'+col(r.holders_change)+'">'+sg(r.holders_change)+'</td><td style="color:'+col(r.people_change)+'">'+sg(r.people_change)+'</td><td style="color:'+col(r.real_change)+'">'+sg(r.real_change)+'</td><td>'+f0(r.new_wallets)+'</td><td>'+f0(r.exited_wallets)+'</td></tr>').join('')+'</table><div class="legend" style="margin-top:12px"><span style="color:var(--lime)">■ People</span><span style="color:var(--org)">■ $100+ holders</span><span style="color:var(--cy)">■ All holders</span></div><svg viewBox="0 0 '+W+' '+Hh+'" style="width:100%">'+ticks+line('holders','var(--cy)')+line('people','var(--lime)')+line('real','var(--org)')+'</svg><div class="note">Hourly since launch. $100+ uses each hour\'s own price.</div>';
+ E('hs-dist').innerHTML='<table class="dt">'+H(['GROUP','PEOPLE ONLY','ALL ADDRESSES'])+d.distribution.map(r=>'<tr><td>'+esc(r.top)+'</td><td>'+pc(r.people_pct)+'</td><td>'+pc(r.all_pct)+'</td></tr>').join('')+'</table><div class="note">"All addresses" includes the burn locker (8.2%) and the trading pool. "People only" leaves contracts out and credits staked MORPH to its owner.</div>';
+ E('hs-dstats').innerHTML='<table class="dt">'+d.dist_stats.map(r=>'<tr><td>'+esc(r.metric)+(r.note?'<div style="font-size:11px;color:var(--dim);margin-top:2px">'+esc(r.note)+'</div>':'')+'</td><td>'+unit(r.value,r.unit)+'</td></tr>').join('')+'</table>';
+}).catch(()=>{const m=E('hsmeta');if(m)m.textContent='Holder scan data is updating, check back shortly.'});
+})();
 </script>
 </body>
 </html>

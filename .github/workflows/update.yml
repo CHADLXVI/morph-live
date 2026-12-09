@@ -35,6 +35,7 @@ jobs:
             echo "== round $round $(date -u +%H:%MZ)"
             git pull --rebase -X theirs origin main || true
             node scripts/collect.mjs || echo "collect failed, keeping last snapshot"
+            python3 scripts/holderscan.py docs/data/holderscan.json --public || echo "holder scan failed, keeping last file"
             node scripts/stamp.mjs || true
             git add docs/data docs/index.html
             if ! git diff --staged --quiet; then
