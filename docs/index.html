@@ -218,8 +218,35 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
 .fam{display:grid;grid-template-columns:120px 1fr 44px;gap:8px;align-items:center;font-size:12px;color:#C9D3DC;margin-top:7px}.fam .bar{height:10px!important;align-self:center;background:#1C2630;position:relative}.fam .bar i{position:absolute;left:0;top:0;bottom:0;background:rgba(255,122,217,.35)}.fam .bar em{position:absolute;left:0;top:0;bottom:0;background:var(--pink)}.fam b{text-align:right;color:#fff}
 .feed{display:grid;grid-template-columns:62px 44px 1fr;gap:8px;font-size:12.5px;padding:7px 0;border-bottom:1px solid var(--line);color:#C9D3DC}.feed .a{font-weight:800}.feed .a.en{color:var(--lime)}.feed .a.ab{color:var(--mut)}
 </style>
+<script>try{if(localStorage.getItem('mw_ok')!=='1')document.documentElement.classList.add('mwlock')}catch(e){document.documentElement.classList.add('mwlock')}</script>
+<style>
+#mwgate{display:none}
+html.mwlock body{overflow:hidden}
+html.mwlock body>*:not(#mwgate){filter:blur(14px);pointer-events:none;user-select:none}
+html.mwlock #mwgate{display:flex;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;background:rgba(7,9,13,.55);padding:20px}
+#mwgate form{width:100%;max-width:360px;background:rgba(10,15,18,.92);border:1px solid rgba(63,217,168,.25);border-top:2px solid #B6FF4D;padding:26px 22px;font-family:'JetBrains Mono',monospace;color:#E6EDF3;text-align:center}
+#mwgate h1{font-size:20px;letter-spacing:.12em;margin:0 0 6px;color:#B6FF4D}
+#mwgate p{font-size:13px;line-height:1.5;margin:0 0 16px;color:#9AA7B2}
+#mwgate a{color:#3FD9A8}
+#mwgate input{width:100%;box-sizing:border-box;padding:12px;font:16px 'JetBrains Mono',monospace;background:#07090D;color:#E6EDF3;border:1px solid rgba(63,217,168,.35);outline:none;text-align:center}
+#mwgate button{width:100%;margin-top:10px;padding:12px;font:700 14px 'JetBrains Mono',monospace;letter-spacing:.1em;background:#B6FF4D;color:#07090D;border:0;cursor:pointer}
+#mwgate .err{color:#FF5A4E;min-height:18px;font-size:12px;margin-top:8px}
+</style>
 </head>
 <body>
+<div id="mwgate"><form onsubmit="return mwTry(event)">
+<h1>MORPH WATCH</h1>
+<p>Enter password<br>DM <a href="https://x.com/chadvivi" target="_blank" rel="noopener">@chadvivi</a> on X to get the password</p>
+<input id="mwpw" type="password" autocomplete="off" placeholder="password" autofocus>
+<button type="submit">UNLOCK</button><div class="err" id="mwerr"></div>
+</form></div>
+<script>
+async function mwTry(e){e.preventDefault();const v=document.getElementById('mwpw').value.trim().toLowerCase();
+const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));
+const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+if(h==='f5f61e927c6aa0ac440edb386632fda6bf3e625f09040fe9223608193b834c8b'){try{localStorage.setItem('mw_ok','1')}catch(_){}
+document.documentElement.classList.remove('mwlock')}else{document.getElementById('mwerr').textContent='Wrong password'}return false}
+</script>
 <div class="wrap">
  <div class="bar">
   <div><span class="word">MORPH <b>WATCH</b><i>/ $MORPH</i></span><span class="tag">INDEPENDENT HOLDER DASHBOARD</span></div>
