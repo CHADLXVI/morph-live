@@ -117,6 +117,9 @@ h2 b{color:var(--txt)}
 .ticker b{display:block;font-size:34px;font-weight:800;color:#fff;line-height:1.1}
 .ticker span{font-size:11px;color:var(--mut);letter-spacing:2px;font-weight:700}
 .tsub{display:none;font-size:11px;color:var(--dim);letter-spacing:1px;margin-top:6px}
+.ticker div.tG,.big3 div.tG{background:linear-gradient(180deg,rgba(63,217,168,.24),rgba(63,217,168,.06));border-color:rgba(63,217,168,.55);border-top:2px solid #3FD9A8}
+.ticker div.tA,.big3 div.tA{background:linear-gradient(180deg,rgba(244,211,94,.22),rgba(244,211,94,.05));border-color:rgba(244,211,94,.5);border-top:2px solid #F4D35E}
+.ticker div.tR,.big3 div.tR{background:linear-gradient(180deg,rgba(255,90,78,.26),rgba(255,90,78,.07));border-color:rgba(255,90,78,.6);border-top:2px solid #FF5A4E}
 .paper{margin-top:12px;border-left:3px solid var(--yel);padding:8px 12px;font-size:13px;line-height:1.5;color:#D6DCE2;background:rgba(244,211,94,.06)}
 .paper b{color:var(--yel)}
 .stack{display:flex;flex-direction:column;gap:12px}
@@ -253,13 +256,13 @@ document.documentElement.classList.remove('mwlock')}else{document.getElementById
   <div class="chips" id="chips"></div>
  </div>
  <div class="clockrow"><div class="clock" id="clock"><!--SNAP-CLOCK--><span class="ago">UPDATED DEC 14, 3:04 PM UTC</span><span>snapshot · live numbers load when the page opens</span><!--/SNAP-CLOCK--></div><div class="snap" id="snap"><!--SNAP-PANEL--><div class="sl">SERVER SNAPSHOT · EVERY SECTION</div><div class="sb ">COMPLETE</div><div class="ss">Dec 14, 3:04 PM UTC</div><!--/SNAP-PANEL--></div></div>
- <div class="ticker" id="ticker"><!--SNAP-TICKER--><div><span>MARKET CAP</span><b>$279.9K</b><span class="up">+0.3% 24H</span></div><div><span>LIQUIDITY</span><b>$37.5K</b><span>13.4% OF CAP</span></div><div><span>24H VOLUME</span><b>$10.0K</b><span>67 B · 72 S</span></div><!--/SNAP-TICKER--></div>
+ <div class="ticker" id="ticker"><!--SNAP-TICKER--><div class="tG"><span>MARKET CAP</span><b>$279.9K</b><span class="up">+0.3% 24H</span></div><div class="tG"><span>LIQUIDITY</span><b>$37.5K</b><span>13.4% OF CAP</span></div><div class="tA"><span>24H VOLUME</span><b>$10.0K</b><span>67 B · 72 S</span></div><!--/SNAP-TICKER--></div>
  <div class="paper"><b>PAPER ONLY:</b> no real-money trades yet.</div>
  <div id="err" class="err"></div>
 
  <h2>▼ <b>TEAM &amp; TREASURY</b> · IS ANYONE DUMPING?</h2>
  <div class="two eq">
-  <div class="box" style="--c:var(--yel)"><div class="lab">▼ Team &amp; treasury check</div><div class="big3" id="teambig"><!--SNAP-TEAM--><div><b>$27.1K</b><span>STABLES IN TREASURY</span></div><div><b>DEC 9</b><span>LAST FEE CLAIM</span></div><div><b class="y">0</b><span>TEAM MORPH SOLD</span></div><!--/SNAP-TEAM--></div><div class="chk" id="team"></div></div>
+  <div class="box" style="--c:var(--yel)"><div class="lab">▼ Team &amp; treasury check</div><div class="big3" id="teambig"><!--SNAP-TEAM--><div class="tG"><b>$27.1K</b><span>STABLES IN TREASURY</span></div><div class="tG"><b>DEC 9</b><span>LAST FEE CLAIM</span></div><div class="tG"><b class="y">0</b><span>TEAM MORPH SOLD</span></div><!--/SNAP-TEAM--></div><div class="chk" id="team"></div></div>
   <div class="box" style="--c:var(--lime)"><div class="lab">▼ Top 3 wallets · % of supply · last move</div><div id="whales"></div></div>
  </div>
 
@@ -399,6 +402,11 @@ function remember(patch){try{const cur=JSON.parse(localStorage.getItem(VKEY)||'{
 const vdate=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 function lastVisit(kind,html){const key=kind==='ck'?'certik':kind;return PREV&&PREV[key]?`<div class="lv ${kind}">Your last visit · ${vdate(PREV.at)}: ${html}</div>`:`<div class="lv ${kind}">First visit on this device. Changes since today will show here next time.</div>`;}
 const delta=(now,was,lowerIsBetter,fmt=v=>v)=>{const d=lowerIsBetter?was-now:now-was; if(Math.abs(d)<1e-9) return '<span class="same">no change</span>'; return `<span class="${d>0?'gain':'loss'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d))}</span>`;};
+const TONE={
+ band:(v,r,g)=>v<r?'tR':v<g?'tA':'tG',
+ mcap(d,m){const ch=m.change?.h24??0,cs=d.candles||[],now=cs.length?cs[cs.length-1][0]:0,wk=cs.filter(c=>c[0]>now-7*86400&&c[0]<=now-12*3600),fl=wk.length?Math.min(...wk.map(c=>c[3]))*1e3:0;return (m.mcap<fl||ch<=-20)?'tR':'tG';},
+ liq:m=>TONE.band(m.liq/m.mcap*100,5,10), vol:m=>TONE.band(m.vol24/m.mcap*100,2,5),
+ tre:v=>v<20000?'tR':'tG', fee:t=>(Date.now()-Date.parse(t))/864e5>7?'tR':'tG', sold:v=>v>=1?'tR':'tG'};
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(t))/6e4));return m<60?m+'M':Math.floor(m/60)+'H '+(m%60)+'M';};
 let SNAP0=null;
 const SNAPNAMES={candles:'chart',holders:'holders',chain:'treasury',hey:'builder rank',changelog:'changelog',certik:'CertiK',dex:'DEX share',brain:'Brain Lab'};
@@ -469,7 +477,7 @@ function render(d,hist){
   $('chips').innerHTML=`<div class="chip" style="color:var(--uv)">DAY ${dayN} SINCE LAUNCH</div><div class="chip" style="color:var(--dim)">NOT FINANCIAL ADVICE</div>`;
   clock(d);
   const ch=m.change?.h24??0;
-  $('ticker').dataset.full=1; $('ticker').innerHTML=`<div><span>MARKET CAP</span><b>${fmtK(m.mcap)}</b><span class="${ch>=0?'up':'dn'}">${pct(ch)} 24H</span></div><div><span>LIQUIDITY</span><b>${fmtK(m.liq)}</b><span>${(m.liq/m.mcap*100).toFixed(1)}% OF CAP</span></div><div><span>24H VOLUME</span><b>${fmtK(m.vol24)}</b><span>${m.txns24.buys||0} B · ${m.txns24.sells||0} S</span></div>`;
+  $('ticker').dataset.full=1; $('ticker').innerHTML=`<div class="${TONE.mcap(d,m)}"><span>MARKET CAP</span><b>${fmtK(m.mcap)}</b><span class="${ch>=0?'up':'dn'}">${pct(ch)} 24H</span></div><div class="${TONE.liq(m)}"><span>LIQUIDITY</span><b>${fmtK(m.liq)}</b><span>${(m.liq/m.mcap*100).toFixed(1)}% OF CAP</span></div><div class="${TONE.vol(m)}"><span>24H VOLUME</span><b>${fmtK(m.vol24)}</b><span>${m.txns24.buys||0} B · ${m.txns24.sells||0} S</span></div>`;
   const names={holders:'holder and trading-flow data',chain:'treasury, team and staking data',candles:'chart data',hey:'HEY rank',changelog:'changelog'};
   const stale=Object.entries(d.asOf||{}).filter(([k,v])=>v&&v!==d.generatedAt&&v!==d.liveAt).map(([k,v])=>`${names[k]||k} is from ${pt(v)}`);
   $('err').textContent='';
@@ -562,7 +570,7 @@ function render(d,hist){
     const stale=(Date.now()-Date.parse(C.staking.lastPayout))/864e5;
     rows.push([stale<7,`<b>Staking fee share:</b> ${fmtM(C.staking.payoutTotal)} MORPH paid in ${C.staking.payouts} payouts. Last payout ${day(C.staking.lastPayout)}${stale>=3?` (${Math.floor(stale)} days ago)`:''}.`]);}
   {const sold=H?Math.max(0,(B.launcherMorph+B.fundedMorph)-(H.balances.launcher+H.balances.funded)):null;
-   $('teambig').innerHTML=(C?`<div><b>${fmtK(C.treasury.total)}</b><span>STABLES IN TREASURY</span></div><div><b>${day(C.fees.lastClaim)}</b><span>LAST FEE CLAIM</span></div>`:'')+(H?`<div><b class="${sold<1?'y':''}" style="${sold<1?'':'color:var(--coral)'}">${sold<1?'0':fmtM(sold)}</b><span>TEAM MORPH SOLD</span></div>`:'');}
+   $('teambig').innerHTML=(C?`<div class="${TONE.tre(C.treasury.total)}"><b>${fmtK(C.treasury.total)}</b><span>STABLES IN TREASURY</span></div><div class="${TONE.fee(C.fees.lastClaim)}"><b>${day(C.fees.lastClaim)}</b><span>LAST FEE CLAIM</span></div>`:'')+(H?`<div class="${TONE.sold(sold)}"><b class="${sold<1?'y':''}" style="${sold<1?'':'color:var(--coral)'}">${sold<1?'0':fmtM(sold)}</b><span>TEAM MORPH SOLD</span></div>`:'');}
   $('team').innerHTML=rows.map(([ok,t])=>`<div><span class="${ok?'y':'n'}">${ok?'✓':'!'}</span><span>${t}</span></div>`).join('')||'<div>Unavailable at last update.</div>';
 
   // cohorts
