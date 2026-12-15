@@ -403,7 +403,7 @@
   "integrity": true,
   "live": false,
   "realTrades": 0,
-  "refreshFailures": 0,
+  "refreshFailures": 1,
   "paperBrain": {
    "n": 139,
    "wins": 5,
