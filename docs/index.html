@@ -118,6 +118,9 @@ h2 b{color:var(--txt)}
 .ticker span{font-size:11px;color:var(--mut);letter-spacing:2px;font-weight:700}
 .tsub{display:none;font-size:11px;color:var(--dim);letter-spacing:1px;margin-top:6px}
 .ticker div.tG,.big3 div.tG{background:linear-gradient(180deg,rgba(63,217,168,.24),rgba(63,217,168,.06));border-color:rgba(63,217,168,.55);border-top:2px solid #3FD9A8}
+.xmas{display:flex;align-items:center;gap:20px;margin-top:14px;border:1px solid rgba(63,217,168,.16);background:rgba(13,18,24,.82)}.xmas img{display:block;width:min(420px,50%);height:auto}.xmas b{display:block;font-size:20px;color:#fff}.xmas span{display:block;margin-top:8px;font-size:13px;line-height:1.6;color:var(--mut)}.xmas a{color:var(--mint)}
+@media(max-width:700px){.xmas{display:block}.xmas img{width:100%}.xmas div{padding:12px 14px}}
+.big3 div.tN{background:linear-gradient(180deg,rgba(126,140,153,.16),rgba(126,140,153,.04));border-color:rgba(126,140,153,.4);border-top:2px solid #7E8C99}
 .ticker div.tA,.big3 div.tA{background:linear-gradient(180deg,rgba(244,211,94,.22),rgba(244,211,94,.05));border-color:rgba(244,211,94,.5);border-top:2px solid #F4D35E}
 .ticker div.tR,.big3 div.tR{background:linear-gradient(180deg,rgba(255,90,78,.26),rgba(255,90,78,.07));border-color:rgba(255,90,78,.6);border-top:2px solid #FF5A4E}
 .paper{margin-top:12px;border-left:3px solid var(--yel);padding:8px 12px;font-size:13px;line-height:1.5;color:#D6DCE2;background:rgba(244,211,94,.06)}
@@ -221,48 +224,26 @@ details[open] summary .tg:after{content:" ▲"}details:not([open]) summary .tg:a
 .fam{display:grid;grid-template-columns:120px 1fr 44px;gap:8px;align-items:center;font-size:12px;color:#C9D3DC;margin-top:7px}.fam .bar{height:10px!important;align-self:center;background:#1C2630;position:relative}.fam .bar i{position:absolute;left:0;top:0;bottom:0;background:rgba(255,122,217,.35)}.fam .bar em{position:absolute;left:0;top:0;bottom:0;background:var(--pink)}.fam b{text-align:right;color:#fff}
 .feed{display:grid;grid-template-columns:62px 44px 1fr;gap:8px;font-size:12.5px;padding:7px 0;border-bottom:1px solid var(--line);color:#C9D3DC}.feed .a{font-weight:800}.feed .a.en{color:var(--lime)}.feed .a.ab{color:var(--mut)}
 </style>
-<script>try{if(localStorage.getItem('mw_ok')!=='1')document.documentElement.classList.add('mwlock')}catch(e){document.documentElement.classList.add('mwlock')}</script>
-<style>
-#mwgate{display:none}
-html.mwlock body{overflow:hidden}
-html.mwlock body>*:not(#mwgate){filter:blur(14px);pointer-events:none;user-select:none}
-html.mwlock #mwgate{display:flex;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;background:rgba(7,9,13,.55);padding:20px}
-#mwgate form{width:100%;max-width:360px;background:rgba(10,15,18,.92);border:1px solid rgba(63,217,168,.25);border-top:2px solid #B6FF4D;padding:26px 22px;font-family:'JetBrains Mono',monospace;color:#E6EDF3;text-align:center}
-#mwgate h1{font-size:20px;letter-spacing:.12em;margin:0 0 6px;color:#B6FF4D}
-#mwgate p{font-size:13px;line-height:1.5;margin:0 0 16px;color:#9AA7B2}
-#mwgate a{color:#3FD9A8}
-#mwgate input{width:100%;box-sizing:border-box;padding:12px;font:16px 'JetBrains Mono',monospace;background:#07090D;color:#E6EDF3;border:1px solid rgba(63,217,168,.35);outline:none;text-align:center}
-#mwgate button{width:100%;margin-top:10px;padding:12px;font:700 14px 'JetBrains Mono',monospace;letter-spacing:.1em;background:#B6FF4D;color:#07090D;border:0;cursor:pointer}
-#mwgate .err{color:#FF5A4E;min-height:18px;font-size:12px;margin-top:8px}
-</style>
 </head>
 <body>
-<div id="mwgate"><form onsubmit="return mwTry(event)">
-<h1>MORPH WATCH</h1>
-<p>Enter password<br>DM <a href="https://x.com/chadvivi" target="_blank" rel="noopener">@chadvivi</a> on X to get the password</p>
-<input id="mwpw" type="password" autocomplete="off" placeholder="password" autofocus>
-<button type="submit">UNLOCK</button><div class="err" id="mwerr"></div>
-</form></div>
-<script>
-async function mwTry(e){e.preventDefault();const v=document.getElementById('mwpw').value.trim().toLowerCase();
-const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));
-const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-if(h==='f5f61e927c6aa0ac440edb386632fda6bf3e625f09040fe9223608193b834c8b'){try{localStorage.setItem('mw_ok','1')}catch(_){}
-document.documentElement.classList.remove('mwlock')}else{document.getElementById('mwerr').textContent='Wrong password'}return false}
-</script>
 <div class="wrap">
  <div class="bar">
   <div><span class="word">MORPH <b>WATCH</b><i>/ $MORPH</i></span><span class="tag">INDEPENDENT HOLDER DASHBOARD</span></div>
   <div class="chips" id="chips"></div>
  </div>
+ <div class="xmas" id="xmas"><img src="brand/merry-christmas-2026.gif" width="960" height="540" alt="Merry Christmas: a Christmas tree drawn as a glowing neural network, with falling snow"><div><b>Merry Christmas, everybody.</b><span>MORPH Watch is run by <a href="https://x.com/chadvivi" target="_blank" rel="noopener">@chadvivi</a>, a holder. Not affiliated with AlphaMorph.</span></div></div>
+ <script>if(Date.now()>Date.UTC(2027,0,2))document.getElementById('xmas').remove()</script>
  <div class="clockrow"><div class="clock" id="clock"><!--SNAP-CLOCK--><span class="ago">UPDATED DEC 24, 5:39 PM UTC</span><span>snapshot · live numbers load when the page opens</span><!--/SNAP-CLOCK--></div><div class="snap" id="snap"><!--SNAP-PANEL--><div class="sl">SERVER SNAPSHOT · EVERY SECTION</div><div class="sb ">COMPLETE</div><div class="ss">Dec 24, 5:39 PM UTC</div><!--/SNAP-PANEL--></div></div>
  <div class="ticker" id="ticker"><!--SNAP-TICKER--><div class="tG"><span>MARKET CAP</span><b>$236.4K</b><span class="dn">-8.9% 24H</span></div><div class="tG"><span>LIQUIDITY</span><b>$35.9K</b><span>15.2% OF CAP</span></div><div class="tA"><span>24H VOLUME</span><b>$8.4K</b><span>68 B · 62 S</span></div><!--/SNAP-TICKER--></div>
  <div class="paper"><b>PAPER ONLY:</b> no real-money trades yet.</div>
  <div id="err" class="err"></div>
 
- <h2>▼ <b>TEAM &amp; TREASURY</b> · IS ANYONE DUMPING?</h2>
+ <h2>▼ <b>PROJECT HEALTH</b> · MORPH WATCH</h2>
+ <div class="row" id="tiles"></div>
+
+ <h2>▼ <b>TEAM &amp; TREASURY CHECK</b></h2>
  <div class="two eq">
-  <div class="box" style="--c:var(--yel)"><div class="lab">▼ Team &amp; treasury check</div><div class="big3" id="teambig"><!--SNAP-TEAM--><div class="tG"><b>$28.8K</b><span>STABLES IN TREASURY</span></div><div class="tR"><b>DEC 16</b><span>LAST FEE CLAIM</span></div><div class="tG"><b class="y">0</b><span>TEAM MORPH SOLD</span></div><!--/SNAP-TEAM--></div><div class="chk" id="team"></div></div>
+  <div class="box" style="--c:var(--yel)"><div class="lab">▼ Verified on-chain</div><div class="big3" id="teambig"><!--SNAP-TEAM--><div class="tG"><b>$28.8K</b><span>STABLES IN TREASURY</span></div><div class="tN"><b>DEC 16</b><span>LAST FEE CLAIM</span></div><div class="tG"><b class="y">0</b><span>TEAM MORPH SOLD</span></div><!--/SNAP-TEAM--></div><div class="chk" id="team"></div></div>
   <div class="box" style="--c:var(--lime)"><div class="lab">▼ Top 3 wallets · % of supply · last move</div><div id="whales"></div></div>
  </div>
 
@@ -270,7 +251,7 @@ document.documentElement.classList.remove('mwlock')}else{document.getElementById
  <div class="two wide">
   <div class="box chartbox" style="--c:var(--mint)">
    <div class="lab" style="margin:4px 6px">▼ $MORPH since launch · 4h candles · log scale · market cap in $K · <span id="chartstamp" style="color:var(--lime)"></span></div>
-   <div class="legend"><span><i style="background:var(--mint)"></i>4H CANDLES</span><span><i style="background:var(--yel)"></i>REAL HOLDERS, DAILY</span><span><i style="background:var(--uv)"></i>FIB RETRACE OF THE RUN TO THE HIGH</span><span><i style="background:var(--coral)"></i>RESISTANCE</span><span><i style="background:var(--org)"></i>NEXT LEVEL</span><span><i style="background:var(--lime)"></i>SUPPORT</span></div>
+   <div class="legend"><span><i style="background:var(--mint)"></i>4H CANDLES</span><span><i style="background:var(--yel)"></i>HOLDERS $100+, DAILY</span><span><i style="background:var(--uv)"></i>FIB RETRACE OF THE RUN TO THE HIGH</span><span><i style="background:var(--coral)"></i>RESISTANCE</span><span><i style="background:var(--org)"></i>NEXT LEVEL</span><span><i style="background:var(--lime)"></i>SUPPORT</span></div>
    <svg id="chart" viewBox="0 0 1000 470" preserveAspectRatio="xMidYMid meet"></svg>
   </div>
   <div class="box" style="--c:var(--coral)">
@@ -287,7 +268,7 @@ document.documentElement.classList.remove('mwlock')}else{document.getElementById
  <h2>▼ <b>HOLDERS &amp; MARKET</b></h2>
  <div class="two">
   <div class="stack">
-   <div class="box" style="--c:var(--org)"><div class="lab">▼ Holder growth · real holders per day</div><div class="bars" id="bars"></div><div class="note" id="barnote"></div></div>
+   <div class="box" style="--c:var(--org)"><div class="lab">▼ Holder growth · holders $100+ per day</div><div class="bars" id="bars"></div><div class="note" id="barnote"></div></div>
    <div class="box" style="--c:var(--pink)"><div class="lab">▼ Holders</div><div class="stats" id="stats"></div></div>
   </div>
   <div class="box fill" style="--c:var(--cy)"><div class="hhead"><div class="lab">▼ Market health</div><div class="badge" id="verdict"></div></div><div id="gauges" class="dc"></div><div class="lab" style="margin-top:22px">▼ Buy / sell pressure · by dollar size</div><div id="press" class="dc"></div></div>
@@ -304,7 +285,22 @@ document.documentElement.classList.remove('mwlock')}else{document.getElementById
   <details class="box" style="--c:var(--yel)" open><summary><span class="lab">▼ Distribution statistics</span><span class="tg">HIDE</span></summary><div id="hs-dstats"></div></details>
  </div>
 
- <h2>▼ <b>CHAIN FLOW</b> · IS MONEY STILL COMING TO ROBINHOOD CHAIN?</h2>
+ <h2>▼ <b>THE BRAIN</b> · WHAT ALPHAMORPH'S AI IS ACTUALLY DOING</h2>
+ <div class="two eq">
+  <div class="box fill" style="--c:var(--pink)"><div class="hhead"><div class="lab">▼ Brain vitals · Brain Lab data</div><div class="badge" id="brainbadge"></div></div>
+   <div class="stats" id="brainstats"></div>
+   <div class="lab" style="margin-top:18px">▼ Evolution · mutations tried vs still alive</div>
+   <div id="brainfam"></div>
+   <div class="note" id="brainnote"></div></div>
+  <div class="box fill" style="--c:var(--yel)"><div class="lab">▼ Latest decisions</div>
+   <div id="brainfeed"></div></div>
+ </div>
+
+ <details class="box" style="--c:var(--lime);margin-top:24px"><summary><span class="lab">▼ What shipped · <span id="shipcount"></span></span><span class="tg">SHOW</span></summary><div class="log" id="log"></div></details>
+ <details class="box" style="--c:var(--yel);margin-top:12px"><summary><span class="lab">▼ Paper scoreboard · simulated trades, never real money</span><span class="tg">SHOW</span></summary>
+   <div class="stats" id="brainpaper"></div>
+   <div id="braintable"></div></details>
+ <details class="box" style="--c:var(--uv);margin-top:12px"><summary><span class="lab">▼ Robinhood Chain · DEX volume vs the big 4</span><span class="tg">SHOW</span></summary>
  <div class="two eq">
   <div class="box fill" style="--c:var(--uv)"><div class="lab">▼ DEX volume · last 14 days · Robinhood Chain vs the big 4</div>
    <div class="legend" id="dexlegend"></div>
@@ -314,26 +310,9 @@ document.documentElement.classList.remove('mwlock')}else{document.getElementById
    <div id="dextable"></div>
    <div class="note" id="dexnote"></div></div>
  </div>
+ </details>
 
-
- <h2>▼ <b>THE BRAIN</b> · WHAT ALPHAMORPH'S AI IS ACTUALLY DOING</h2>
- <div class="two eq">
-  <div class="box fill" style="--c:var(--pink)"><div class="hhead"><div class="lab">▼ Brain vitals · Brain Lab data</div><div class="badge" id="brainbadge"></div></div>
-   <div class="stats" id="brainstats"></div>
-   <div class="lab" style="margin-top:18px">▼ Evolution · mutations tried vs still alive</div>
-   <div id="brainfam"></div>
-   <div class="note" id="brainnote"></div></div>
-  <div class="box fill" style="--c:var(--yel)"><div class="lab">▼ Paper scoreboard · simulated trades, never real money</div>
-   <div class="stats" id="brainpaper"></div>
-   <div id="braintable"></div>
-   <div class="lab" style="margin-top:18px">▼ Latest decisions</div>
-   <div id="brainfeed"></div></div>
- </div>
-
- <details class="box" style="--c:var(--lime);margin-top:24px"><summary><span class="lab">▼ What shipped · <span id="shipcount"></span></span><span class="tg">SHOW</span></summary><div class="log" id="log"></div></details>
-
- <h2>▼ <b>PROJECT HEALTH</b> · MORPH WATCH</h2>
- <div class="row" id="tiles"></div>
+ <h2>▼ <b>BUILDER RANK &amp; SECURITY SCORE</b></h2>
  <div class="two eq">
   <div class="box hey"><div class="heyhead"><span class="heymark">HEY</span><span>Research · Builder Radar</span></div><div id="heycard"></div></div>
   <div class="box ck"><div class="ckhead"><span class="ckmark">CERTIK</span><span>Skynet security score</span></div><div id="certik"></div></div>
@@ -390,7 +369,12 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const pt=t=>new Date(t).toLocaleString('en-US',{timeZone:'UTC',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' UTC';
 const day=t=>new Date(t).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'}).toUpperCase();
 const ptDate=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'UTC'});
-let LV=null,CK=null,NAMES={};
+let LV=null,CK=null,NAMES={},HS=null;
+// Holders $100+: personal wallets worth $100 or more at that hour's own price, from the holder scan.
+function scan100(x){ if(!x||!x.hourly||!x.holder_tiers) return null;
+  const rows=x.hourly.map(r=>[Date.parse(r.time),r.real]), tier=x.holder_tiers.find(r=>r.min_usd===100), at=Date.parse(x.meta.generated_at);
+  if(!tier) return null;
+  return {now:tier.people,t:x.meta.generated_at,at:t=>{if(t>=at) return tier.people; let v=null; for(const [k,n] of rows){if(k>t) break; v=n;} return v;}};}
 // "Since your last visit": kept only in this visitor's own browser (localStorage), never sent anywhere.
 // A visit counts as new after 30 minutes away, so a quick reload doesn't wipe the comparison.
 const VKEY='mw_seen_v1', PKEY='mw_prev_v1';
@@ -406,7 +390,7 @@ const TONE={
  band:(v,r,g)=>v<r?'tR':v<g?'tA':'tG',
  mcap(d,m){const ch=m.change?.h24??0,cs=d.candles||[],now=cs.length?cs[cs.length-1][0]:0,wk=cs.filter(c=>c[0]>now-7*86400&&c[0]<=now-12*3600),fl=wk.length?Math.min(...wk.map(c=>c[3]))*1e3:0;return (m.mcap<fl||ch<=-20)?'tR':'tG';},
  liq:m=>TONE.band(m.liq/m.mcap*100,5,10), vol:m=>TONE.band(m.vol24/m.mcap*100,2,5),
- tre:v=>v<20000?'tR':'tG', fee:t=>(Date.now()-Date.parse(t))/864e5>7?'tR':'tG', sold:v=>v>=1?'tR':'tG'};
+ tre:v=>v<20000?'tR':'tG', sold:v=>v>=1?'tR':'tG'};
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(t))/6e4));return m<60?m+'M':Math.floor(m/60)+'H '+(m%60)+'M';};
 let SNAP0=null;
 const SNAPNAMES={candles:'chart',holders:'holders',chain:'treasury',hey:'builder rank',changelog:'changelog',certik:'CertiK',dex:'DEX share',brain:'Brain Lab'};
@@ -425,7 +409,8 @@ const tone={green:'var(--lime)',amber:'var(--yel)',red:'var(--coral)'};
 
 async function load(){
   const bust='?v='+Date.now();
-  const [d,h,lv,ck,nm]=await Promise.all([fetch('data/latest.json'+bust).then(r=>r.json()),fetch('data/history.json'+bust).then(r=>r.json()).catch(()=>[]),fetch('data/levels.json'+bust).then(r=>r.json()).catch(()=>null),fetch('data/certik.json'+bust).then(r=>r.json()).catch(()=>null),fetch('data/names.json'+bust).then(r=>r.json()).catch(()=>({}))]);
+  const [d,h0,lv,ck,nm,hs]=await Promise.all([fetch('data/latest.json'+bust).then(r=>r.json()),fetch('data/history.json'+bust).then(r=>r.json()).catch(()=>[]),fetch('data/levels.json'+bust).then(r=>r.json()).catch(()=>null),fetch('data/certik.json'+bust).then(r=>r.json()).catch(()=>null),fetch('data/names.json'+bust).then(r=>r.json()).catch(()=>({})),fetch('data/holderscan.json'+bust).then(r=>r.json()).catch(()=>null)]);
+  HS=scan100(hs); const h=h0.map(r=>({...r,real:HS?HS.at(Date.parse(r.t)):null}));
   SNAP0={generatedAt:d.generatedAt,asOf:{...(d.asOf||{})}}; LV=lv; CK=ck; NAMES=(nm&&nm.names)||{}; render(d,h); snapPanel(); setInterval(()=>{clock(d);snapPanel();},60e3);
   // Market numbers are cheap to fetch, so always pull them live for the ticker.
   liveMarket().then(async m=>{d.market=m;d.health=liveHealth(m);d.marketLiveAt=new Date().toISOString();render(d,h);
@@ -471,6 +456,7 @@ async function load(){
 }
 
 function render(d,hist){
+  const h100=HS?HS.now:(d.holders?d.holders.real100Live:null), h100ago=HS?HS.at(Date.parse(HS.t)-864e5):null;
   const m=d.market,H=d.holders,C=d.chain,hey=d.hey,cl=d.changelog;
   const launch=d.config.launchTs, dayN=Math.floor((Date.parse(d.generatedAt)-Date.parse('2026-11-12T08:00:00Z'))/864e5);
   const next=Date.parse(d.generatedAt)+2*3600e3;
@@ -486,14 +472,14 @@ function render(d,hist){
   // tiles
   const t=[];
   t.push(['--lime','01','Research releases',cl?cl.researchReleases:'–',cl&&cl.items[0]?('latest '+day(cl.items.find(i=>/Research Release/.test(i.title))?.date||cl.items[0].date)):'']);
-  t.push(['--cy','02','Treasury in stables',C?fmtK(C.treasury.total):'–',C?`${fmtK(C.treasury.usdgRobinhood)} USDG + ${fmtK(C.treasury.usdcEthereum||0)} USDC`:'']);
-  t.push(['--pink','03','HEY builder rank',hey&&hey.rank?`#${hey.rank}<small> /${hey.ranked}</small>`:'–',hey&&hey.rank7d?`${hey.rank7d>hey.rank?'▲'+(hey.rank7d-hey.rank):hey.rank7d<hey.rank?'▼'+(hey.rank-hey.rank7d):'='} vs 7 days ago · score ${Math.round(hey.scores?.overall||0)}`:'']);
-  t.push(['--uv','04','Creator fees claimed',C?C.fees.claimedEth.toFixed(1)+'<small> ETH</small>':'–',C?`${C.fees.claims} claims · last ${day(C.fees.lastClaim)}`:'']);
-  t.push(['--org','05','Staking',C?fmtM(C.staking.staked)+'<small> iMORPH</small>':'–',C?`${C.staking.stakers} stakers · last fee payout <b style="color:#fff">${day(C.staking.lastPayout)}</b> (${Math.floor((Date.now()-Date.parse(C.staking.lastPayout))/864e5)}d ago)`:'']);
+  t.push(['--cy','04','Treasury in stables',C?fmtK(C.treasury.total):'–',C?'held in a 2-of-2 multisig':'']);
+  t.push(['--pink','02','HEY builder rank',hey&&hey.rank?`#${hey.rank}<small> /${hey.ranked}</small>`:'–',hey&&hey.rank7d?`${hey.rank7d>hey.rank?'▲'+(hey.rank7d-hey.rank):hey.rank7d<hey.rank?'▼'+(hey.rank-hey.rank7d):'='} vs 7 days ago · score ${Math.round(hey.scores?.overall||0)}`:'']);
+  t.push(['--uv','05','Creator fees claimed',C?C.fees.claimedEth.toFixed(1)+'<small> ETH</small>':'–',C?`${C.fees.claims} claims · last ${day(C.fees.lastClaim)}`:'']);
+  t.push(['--org','06','Staking',C?fmtM(C.staking.staked)+'<small> iMORPH</small>':'–',C?`${C.staking.stakers} stakers · last fee payout <b style="color:#fff">${day(C.staking.lastPayout)}</b> (${Math.floor((Date.now()-Date.parse(C.staking.lastPayout))/864e5)}d ago)`:'']);
   if(H){const B=d.config.baseline, sold=Math.max(0,B.launcherMorph-H.balances.launcher)+Math.max(0,B.fundedMorph-H.balances.funded);
-    t.push(['--mint','06','Team MORPH sold',sold<1?'0':`<span class="dn">${fmtM(sold)}</span>`,sold<1?`team wallets still hold all ${fmtM(B.fundedMorph+B.launcherMorph)} MORPH`:'team wallet balance dropped: check on-chain']);}
-  else t.push(['--mint','06','Team MORPH sold','–','unavailable at last update']);
-  $('tiles').innerHTML=t.map(([c,n,l,b,s])=>`<div class="box k" style="--c:var(${c})"><div class="lab"><em>${n}</em>${l}</div><div class="big">${b}</div><div class="s">${s}</div></div>`).join('');
+    t.push(['--mint','03','Team MORPH sold',sold<1?'0':`<span class="dn">${fmtM(sold)}</span>`,sold<1?`team wallets still hold all ${fmtM(B.fundedMorph+B.launcherMorph)} MORPH`:'team wallet balance dropped: check on-chain']);}
+  else t.push(['--mint','03','Team MORPH sold','–','unavailable at last update']);
+  t.sort((a,b)=>a[1].localeCompare(b[1])); $('tiles').innerHTML=t.map(([c,n,l,b,s])=>`<div class="box k" style="--c:var(${c})"><div class="lab"><em>${n}</em>${l}</div><div class="big">${b}</div><div class="s">${s}</div></div>`).join('');
 
   // changelog
   const catCol=c=>/Research/i.test(c)?'var(--lime)':/Production/i.test(c)?'var(--cy)':'var(--uv)';
@@ -541,7 +527,7 @@ function render(d,hist){
   // holder growth: one point per PT day (first reading of the day), plus now
   const pts=[...hist.filter(r=>r.real!=null)];
   // date the holder reading by when it was actually taken, so an old snapshot never shows up as today
-  if(H) pts.push({t:(d.asOf&&d.asOf.holders)||d.generatedAt,real:H.real,holders:H.holders});
+  if(H&&h100!=null) pts.push({t:(d.asOf&&d.asOf.holders)||d.generatedAt,real:h100,holders:H.holders});
   const byDay=new Map(); for(const r of pts){const k=ptDate(r.t); if(!byDay.has(k)) byDay.set(k,r);}
   const days=[...byDay.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
   const last=pts[pts.length-1];
@@ -550,12 +536,12 @@ function render(d,hist){
   const show=diffs.slice(-7), mx=Math.max(4,...show.map(x=>Math.abs(x[1])));
   $('bars').innerHTML=show.map(([k,dr,dh])=>{const dd=new Date(k.replace('*','')+'T12:00:00');const lab=dd.toLocaleDateString('en-US',{weekday:'short'}).toUpperCase()+(k.endsWith('*')?'*':'');return `<div><b style="color:${dr<0?'var(--coral)':'var(--lime)'}">${dr>0?'+':''}${dr}</b><i class="${dr<0?'neg':''}" style="height:${Math.max(3,Math.abs(dr)/mx*80)}px"></i><span>${lab}</span><span style="margin-top:2px">all ${dh>0?'+':''}${dh}</span></div>`}).join('');
   const wk=days.length>7?days[days.length-8][1]:days[0]?.[1];
-  $('barnote').innerHTML=wk&&last?`Real holders ${wk.real} → <b style="color:#fff">${last.real}</b> over 7 days (${last.real-wk.real>=0?'+':''}${last.real-wk.real}). Real holder = a wallet with ${(d.config.realLine/1000).toFixed(0)}K+ MORPH (≈$100 at the Nov 25 price), contracts excluded. * = today so far.`:'';
+  $('barnote').innerHTML=wk&&last?`Holders $100+: ${wk.real} → <b style="color:#fff">${last.real}</b> over 7 days (${last.real-wk.real>=0?'+':''}${last.real-wk.real}). Counts personal wallets worth $100 or more at that hour's price, so it moves with the price too. * = today so far.`:'';
 
   // stats
   $('stats').innerHTML=H?[
     [H.holders,`all holders (${H.holders-H.holders24hAgo>=0?'+':''}${H.holders-H.holders24hAgo} in 24h)`],
-    [H.real,`real holders (${H.real-H.real24hAgo>=0?'+':''}${H.real-H.real24hAgo} in 24h)`],
+    [h100??'–',`holders with $100+${h100ago!=null&&h100!=null?` (${h100-h100ago>=0?'+':''}${h100-h100ago} in 24h)`:''}`],
     [H.people,"people's wallets (no contracts)"],
     [H.tiers[2],'wallets with 1M+ MORPH'],
     [H.tiers[3],'wallets with 10M+ (1%+ of supply)'],
@@ -565,12 +551,12 @@ function render(d,hist){
   const B=d.config.baseline, rows=[];
   if(H){const okL=H.balances.launcher>=B.launcherMorph-1, okF=H.balances.funded>=B.fundedMorph-1;
     rows.push([okL&&okF,okL&&okF?'<b>No team MORPH sold.</b> Launcher and the team-funded wallet hold what they held.':`<b>Team wallet balance changed.</b> Launcher ${fmtM(H.balances.launcher)}, funded wallet ${fmtM(H.balances.funded)} MORPH.`]);}
-  if(C){rows.push([true,`<b>${fmtK(C.treasury.total)} treasury</b> in a 2-of-2 multisig: ${fmtK(C.treasury.usdgRobinhood)} USDG on Robinhood Chain, ${fmtK(C.treasury.usdcEthereum||0)} USDC on Ethereum.`]);
+  if(C){rows.push([true,`<b>${fmtK(C.treasury.total)} treasury</b> in stablecoins, held in a 2-of-2 multisig.`]);
     rows.push([true,`<b>${C.fees.claimedEth.toFixed(2)} ETH</b> in creator fees claimed since launch. Last claim ${pt(C.fees.lastClaim)}.`]);
     const stale=(Date.now()-Date.parse(C.staking.lastPayout))/864e5;
     rows.push([stale<7,`<b>Staking fee share:</b> ${fmtM(C.staking.payoutTotal)} MORPH paid in ${C.staking.payouts} payouts. Last payout ${day(C.staking.lastPayout)}${stale>=3?` (${Math.floor(stale)} days ago)`:''}.`]);}
   {const sold=H?Math.max(0,(B.launcherMorph+B.fundedMorph)-(H.balances.launcher+H.balances.funded)):null;
-   $('teambig').innerHTML=(C?`<div class="${TONE.tre(C.treasury.total)}"><b>${fmtK(C.treasury.total)}</b><span>STABLES IN TREASURY</span></div><div class="${TONE.fee(C.fees.lastClaim)}"><b>${day(C.fees.lastClaim)}</b><span>LAST FEE CLAIM</span></div>`:'')+(H?`<div class="${TONE.sold(sold)}"><b class="${sold<1?'y':''}" style="${sold<1?'':'color:var(--coral)'}">${sold<1?'0':fmtM(sold)}</b><span>TEAM MORPH SOLD</span></div>`:'');}
+   $('teambig').innerHTML=(C?`<div class="${TONE.tre(C.treasury.total)}"><b>${fmtK(C.treasury.total)}</b><span>STABLES IN TREASURY</span></div><div class="tN"><b>${day(C.fees.lastClaim)}</b><span>LAST FEE CLAIM</span></div>`:'')+(H?`<div class="${TONE.sold(sold)}"><b class="${sold<1?'y':''}" style="${sold<1?'':'color:var(--coral)'}">${sold<1?'0':fmtM(sold)}</b><span>TEAM MORPH SOLD</span></div>`:'');}
   $('team').innerHTML=rows.map(([ok,t])=>`<div><span class="${ok?'y':'n'}">${ok?'✓':'!'}</span><span>${t}</span></div>`).join('')||'<div>Unavailable at last update.</div>';
 
   // cohorts
@@ -696,13 +682,13 @@ function drawChart(c,days,last){
   c.forEach((x,i)=>{const up=x[4]>=x[1],col=up?'#3FD9A8':'#FF5A4E',y1=Y(Math.max(x[1],x[4])),y2=Y(Math.min(x[1],x[4]));s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${Y(x[2])}" y2="${Y(x[3])}" stroke="${col}" stroke-width="1"/><rect x="${X(i)-cw*0.32}" y="${y1}" width="${cw*0.64}" height="${Math.max(1,y2-y1)}" fill="${col}"/>`;});
   // ATH label
   s+=`<text x="${X(athI)}" y="${Y(ath)-8}" fill="#E4E8EC" font-size="11" text-anchor="middle">HIGH $${Math.round(ath)}K</text>`;
-  // real holders line (secondary scale)
+  // holders $100+ line (secondary scale)
   if(days.length>1){const pts=days.map(([k,r])=>{const t=Date.parse(k+'T08:00:00Z')/1000;let i=c.findIndex(x=>x[0]>=t);if(i<0)i=c.length-1;return [X(i),r.real];});
     if(last) pts.push([X(c.length-1),last.real]);
     const rmax=Math.max(...pts.map(p=>p[1]))*1.15, rmin=Math.min(...pts.map(p=>p[1]))*0.7, Y2=v=>T+(rmax-v)/(rmax-rmin)*(Hh-T-B-60);
     s+=`<polyline fill="none" stroke="#F4D35E" stroke-width="2" points="${pts.map(p=>p[0].toFixed(1)+','+Y2(p[1]).toFixed(1)).join(' ')}"/>`;
     pts.forEach(p=>s+=`<circle cx="${p[0]}" cy="${Y2(p[1])}" r="2.6" fill="#F4D35E"/>`);
-    const lp=pts[pts.length-1]; let ry=Y2(lp[1])+4; const ny=Y(c[c.length-1][4])-8; if(Math.abs(ry-ny)<16) ry=ny+18; s+=`<text x="${W-R+4}" y="${ry}" fill="#F4D35E" font-size="11">${lp[1]} REAL</text>`;}
+    const lp=pts[pts.length-1]; let ry=Y2(lp[1])+4; const ny=Y(c[c.length-1][4])-8; if(Math.abs(ry-ny)<16) ry=ny+18; s+=`<text x="${W-R+4}" y="${ry}" fill="#F4D35E" font-size="11">${lp[1]} · $100+</text>`;}
   // now
   const now=c[c.length-1][4]; s+=`<circle cx="${X(c.length-1)}" cy="${Y(now)}" r="4.5" fill="#fff"/><text x="${W-R+4}" y="${Y(now)-8}" fill="#fff" font-size="12" font-weight="700">NOW $${Math.round(now)}K</text>`;
   svg.innerHTML=s;
@@ -741,7 +727,7 @@ fetch('data/holderscan.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  const dl=i=>{const t=new Date(hr[i].time);return (t.getUTCMonth()+1)+'/'+t.getUTCDate()};
  ticks+='<text x="'+pl+'" y="'+(Hh-4)+'" font-size="10" fill="#7E8C99">'+dl(0)+'</text><text x="'+(W-pr)+'" y="'+(Hh-4)+'" font-size="10" fill="#7E8C99" text-anchor="end">'+dl(hr.length-1)+'</text>';
  E('hs-trends').innerHTML='<table class="dt">'+H(['WINDOW','ALL','PEOPLE','$100+','NEW','EXITED'])+d.trends.map(r=>'<tr><td>'+esc(r.window)+'</td><td style="color:'+col(r.holders_change)+'">'+sg(r.holders_change)+'</td><td style="color:'+col(r.people_change)+'">'+sg(r.people_change)+'</td><td style="color:'+col(r.real_change)+'">'+sg(r.real_change)+'</td><td>'+f0(r.new_wallets)+'</td><td>'+f0(r.exited_wallets)+'</td></tr>').join('')+'</table><div class="legend" style="margin-top:12px"><span style="color:var(--lime)">■ People</span><span style="color:var(--org)">■ $100+ holders</span><span style="color:var(--cy)">■ All holders</span></div><svg viewBox="0 0 '+W+' '+Hh+'" style="width:100%">'+ticks+line('holders','var(--cy)')+line('people','var(--lime)')+line('real','var(--org)')+'</svg><div class="note">Hourly since launch. $100+ uses each hour\'s own price.</div>';
- E('hs-dist').innerHTML='<table class="dt">'+H(['GROUP','PEOPLE ONLY','ALL ADDRESSES'])+d.distribution.map(r=>'<tr><td>'+esc(r.top)+'</td><td>'+pc(r.people_pct)+'</td><td>'+pc(r.all_pct)+'</td></tr>').join('')+'</table><div class="note">"All addresses" includes the burn locker (8.2%) and the trading pool. "People only" leaves contracts out and credits staked MORPH to its owner.</div>';
+ E('hs-dist').innerHTML='<table class="dt">'+H(['GROUP','PEOPLE ONLY','ALL ADDRESSES'])+d.distribution.map(r=>'<tr><td>'+esc(r.top)+'</td><td>'+pc(r.people_pct)+'</td><td>'+pc(r.all_pct)+'</td></tr>').join('')+'</table><div class="note">"All addresses" includes the launch locker (8.2%, locked) and the trading pool. "People only" leaves contracts out and credits staked MORPH to its owner.</div>';
  E('hs-dstats').innerHTML='<table class="dt">'+d.dist_stats.map(r=>'<tr><td>'+esc(r.metric)+(r.note?'<div style="font-size:11px;color:var(--dim);margin-top:2px">'+esc(r.note)+'</div>':'')+'</td><td>'+unit(r.value,r.unit)+'</td></tr>').join('')+'</table>';
 }).catch(()=>{const m=E('hsmeta');if(m)m.textContent='Holder scan data is updating, check back shortly.'});
 })();

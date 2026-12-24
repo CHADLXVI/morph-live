@@ -22,7 +22,7 @@ TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
 GT_POOL = '0x7b0387269da3492dd2e0d66a0af8fc0ff1b3c01f4a938ddc2f43b02a22d184be'
 FIRST_BLOCK = 112990000  # a little before MORPH's first transfer
 SUPPLY = 1e9
-LABELS = {LOCKER: 'Pons launch locker (burn)', POOL: 'Uniswap v4 pool', IMORPH: 'iMORPH wrapper',
+LABELS = {LOCKER: 'Pons launch locker (locked)', POOL: 'Uniswap v4 pool', IMORPH: 'iMORPH wrapper',
           EARN: 'Earn staking', LAUNCHER: 'Team launcher', FUNDED: 'Team funded wallet',
           TREASURY: 'Team treasury', ZERO: 'Zero address'}
 NAMES = {'0x8f14…1224': 'Prisms', '0xe641…f749': 'BeLikeWater00', '0x34de…d33a': 'sKyy8'}
@@ -173,7 +173,7 @@ def main(out):
     # 1. holder counts
     tiers = [10, 50, 100, 250, 500, 1000, 10000, 100000, 1000000]
     counts = [{'metric': 'All holders (HolderScan method)', 'value': len(raw_hold), 'note': 'every address holding MORPH, contracts included; staked MORPH sits in the staking contract'},
-              {'metric': 'Holders incl. staked', 'value': len(hold), 'note': 'staked MORPH credited back to its owner; pool, burn and staking contracts left out'},
+              {'metric': 'Holders incl. staked', 'value': len(hold), 'note': 'staked MORPH credited back to its owner; pool, locker and staking contracts left out'},
               {'metric': 'People (non-contract wallets)', 'value': len(ppl), 'note': 'holders above that are personal wallets'}]
     tier_rows = [{'tier': f'${t:,}+', 'min_usd': t, 'people': sum(1 for v in vals if usd(v) >= t),
                   'all_holders': sum(1 for v in raw_sorted if usd(v) >= t)} for t in tiers]
@@ -266,7 +266,7 @@ def main(out):
         {'metric': 'Median time held, all people', 'value': statistics.median(days.values()), 'unit': 'days'},
         {'metric': 'Top 250 retention, 7 days', 'value': sum(1 for a in top250_week if a in ppl) / max(len(top250_week), 1) * 100, 'unit': 'pct', 'note': 'share of last week\'s top 250 still holding'},
         {'metric': 'Held by people', 'value': ppl_total / SUPPLY * 100, 'unit': 'pct'},
-        {'metric': 'Burned in launch locker', 'value': infra_hold[LABELS[LOCKER]] / SUPPLY * 100, 'unit': 'pct'},
+        {'metric': 'Locked in the launch locker', 'value': infra_hold[LABELS[LOCKER]] / SUPPLY * 100, 'unit': 'pct'},
         {'metric': 'In the trading pool', 'value': infra_hold[LABELS[POOL]] / SUPPLY * 100, 'unit': 'pct'},
         {'metric': 'Wrapped or staked (iMORPH)', 'value': infra_hold[LABELS[IMORPH]] / SUPPLY * 100, 'unit': 'pct'},
         {'metric': 'Team wallets', 'value': team / SUPPLY * 100, 'unit': 'pct'},
@@ -283,7 +283,7 @@ def main(out):
 
     meta = {'generated_at': dt.datetime.fromtimestamp(now, dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'block': latest,
             'transfers_replayed': len(ev), 'price_usd': price, 'mcap_usd': mcap,
-            'method': 'Every MORPH and iMORPH Transfer since launch replayed from Robinhood Chain RPC. Staked and wrapped MORPH is credited to its owner. People = wallets with no contract code (or EIP-7702 accounts). Pool, burn locker, iMORPH and Earn contracts are excluded from people. Prices: DexScreener now, GeckoTerminal hourly candles for history.'}
+            'method': 'Every MORPH and iMORPH Transfer since launch replayed from Robinhood Chain RPC. Staked and wrapped MORPH is credited to its owner. People = wallets with no contract code (or EIP-7702 accounts). Pool, launch locker, iMORPH and Earn contracts are excluded from people. Prices: DexScreener now, GeckoTerminal hourly candles for history.'}
     meta_list = [{'label': 'holderscan.py', 'value': open(__file__).read(), 'type': 'code', 'lang': 'python'},
                  {'label': 'Input', 'value': f"Robinhood Chain RPC, block {latest}; DexScreener; GeckoTerminal"},
                  {'label': 'Generated', 'value': meta['generated_at']}]

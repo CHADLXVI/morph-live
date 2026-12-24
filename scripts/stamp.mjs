@@ -20,7 +20,7 @@ const ticker = `<div class="${tMc}"><span>MARKET CAP</span><b>${K(m.mcap)}</b><s
 let team = '';
 if (d.chain && d.holders && d.config) {
   const B = d.config.baseline, sold = Math.max(0, (B.launcherMorph + B.fundedMorph) - (d.holders.balances.launcher + d.holders.balances.funded));
-  team = `<div class="${d.chain.treasury.total < 20000 ? 'tR' : 'tG'}"><b>${K(d.chain.treasury.total)}</b><span>STABLES IN TREASURY</span></div><div class="${(gen - Date.parse(d.chain.fees.lastClaim)) / 864e5 > 7 ? 'tR' : 'tG'}"><b>${day(d.chain.fees.lastClaim)}</b><span>LAST FEE CLAIM</span></div><div class="${sold >= 1 ? 'tR' : 'tG'}"><b class="${sold < 1 ? 'y' : ''}">${sold < 1 ? '0' : (sold / 1e6).toFixed(2) + 'M'}</b><span>TEAM MORPH SOLD</span></div>`;
+  team = `<div class="${d.chain.treasury.total < 20000 ? 'tR' : 'tG'}"><b>${K(d.chain.treasury.total)}</b><span>STABLES IN TREASURY</span></div><div class="tN"><b>${day(d.chain.fees.lastClaim)}</b><span>LAST FEE CLAIM</span></div><div class="${sold >= 1 ? 'tR' : 'tG'}"><b class="${sold < 1 ? 'y' : ''}">${sold < 1 ? '0' : (sold / 1e6).toFixed(2) + 'M'}</b><span>TEAM MORPH SOLD</span></div>`;
 }
 const g = Date.parse(d.generatedAt);
 const names = { candles: 'chart', holders: 'holders', chain: 'treasury', hey: 'builder rank', changelog: 'changelog', certik: 'CertiK', dex: 'DEX share', brain: 'Brain Lab' };
