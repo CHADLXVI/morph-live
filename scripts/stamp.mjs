@@ -29,5 +29,10 @@ const snap = `<div class="sl">SERVER SNAPSHOT · EVERY SECTION</div><div class="
 let s = readFileSync(page, 'utf8');
 const put = (tag, html) => { s = s.replace(new RegExp(`<!--SNAP-${tag}-->[\\s\\S]*?<!--/SNAP-${tag}-->`), `<!--SNAP-${tag}-->${html}<!--/SNAP-${tag}-->`); };
 put('CLOCK', clock); put('PANEL', snap); put('TICKER', ticker); if (team) put('TEAM', team);
+// keep the link-preview text true: the sold figure follows the chain
+if (d.chain && d.holders && d.config) {
+  const B = d.config.baseline, sold = Math.max(0, (B.launcherMorph + B.fundedMorph) - (d.holders.balances.launcher + d.holders.balances.funded));
+  s = s.replace(/(description" content="Team MORPH sold: )[^ ]+(?=\. Live)/g, (_, x) => x + (sold < 1 ? '0' : (sold / 1e6).toFixed(2) + 'M'));
+}
 writeFileSync(page, s);
 console.log('stamped', pt(d.generatedAt), K(m.mcap), K(m.liq), K(m.vol24));
